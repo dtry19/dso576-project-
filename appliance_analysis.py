@@ -115,8 +115,9 @@ def load_reviews(cleaned_path, raw_path, qa_path=None):
             if field in ('title', 'text'):
                 expected = clean_text(expected)
             elif field == 'timestamp':
-                expected = pd.to_datetime(expected, unit='ms', utc=True)
-                actual = pd.to_datetime(actual, utc=True)
+                expected = pd.Timestamp(expected, unit='ms', tz='UTC')
+                actual = pd.Timestamp(actual)
+                actual = actual.tz_localize("UTC") if actual.tzinfo is None else actual.tz_convert("UTC")
             if actual != expected:
                 _error(cleaned_path, line, field, f'does not reconcile to source line {source_id}')
     if qa_path and Path(qa_path).exists():

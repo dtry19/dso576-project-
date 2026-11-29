@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Appliance Listing Review</title>
+<style>
+:root{--bg:#F7F8FC;--ink:#22324A;--muted:#65748B;--burgundy:#940B32;--rose:#D4778A;--blue:#3879C4;--line:#E3E8F1;--soft:#F1F4F9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid var(--line);background:white;border-radius:7px;padding:8px 12px}button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}a{color:var(--blue)}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,38px);letter-spacing:-1.1px;line-height:1.2;font-weight:750}h2{font-size:18px;line-height:1.4;color:var(--burgundy);letter-spacing:-.3px}h3{font-size:14px;margin-bottom:9px}.muted{color:var(--muted)}.small{font-size:12px}.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:11px;font-weight:700;color:var(--muted)}.wrap{max-width:1680px;margin:auto;padding:32px}.header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.subtitle{font-size:16px;color:var(--muted);margin-top:9px}.header .eyebrow{margin-bottom:9px}.badge{display:inline-block;font-size:11px;font-weight:650;border-radius:6px;padding:4px 8px;background:#EDF1F6;color:#4C5C73;white-space:normal}.badge.blue{background:#E8F0FC;color:#2762A8}.badge.high{background:#FBE6EC;color:#940B32}.badge.medium{background:#FFF1DE;color:#8A5304}.badge.low{background:#E8F0FC;color:#2762A8}.scope-note{margin-top:18px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:6px}.filters{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:22px 0}.control{display:flex;flex-direction:column;gap:6px;min-width:160px;flex:1;max-width:270px}.control label{font-size:12px;font-weight:650}select,input{width:100%;border:1px solid #D6DFEC;border-radius:7px;background:white;padding:10px 12px;min-height:42px}.reset{min-height:42px;color:var(--burgundy);border-color:#D9B2BF}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:25px}.card,.panel{background:white;border:1px solid #E9EDF5;border-radius:13px;box-shadow:0 3px 12px #22324A04}.card{padding:19px 21px;border-top:3px solid transparent}.card:nth-child(2){border-top-color:var(--rose)}.card-label{font-size:12px;font-weight:600;color:var(--muted)}.metric{font-size:34px;line-height:1.25;letter-spacing:-1px;font-weight:750;margin:7px 0 3px;font-variant-numeric:tabular-nums}.metric.words{font-size:25px;letter-spacing:-.5px;line-height:1.7}.card-note{font-size:11px;color:var(--muted);min-height:18px}.workflow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:17px;align-items:start}.panel{padding:20px;min-width:0}.panel-heading{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px}.step{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:30px;height:30px;background:var(--burgundy);color:white;font-weight:650;border-radius:50%;font-size:14px}.panel-heading h2{margin-top:2px}.panel-caption{font-size:12px;color:var(--muted);margin-bottom:8px}.chart{width:100%;min-height:220px}.chart.donut{min-height:185px}.chart-caption{color:var(--muted);font-size:11px;margin:5px 0 14px}.divider{border:0;border-top:1px solid var(--line);margin:19px 0}.selection-control{margin:10px 0}.selection-control label{display:block;font-size:12px;font-weight:650;margin-bottom:6px}.selection-line{display:flex;gap:7px;align-items:center;margin-top:7px}.selection-line input{min-width:0}.text-button{border:0;background:transparent;color:var(--blue);padding:2px 4px;font-size:12px;text-decoration:underline}.selected-note{font-size:12px;border-left:3px solid var(--rose);background:#FDF5F7;padding:9px 11px;margin:12px 0;overflow-wrap:anywhere;display:flex;justify-content:space-between;gap:8px;align-items:center}.empty{border:1px dashed #D5DFEC;border-radius:10px;padding:26px 18px;background:#FAFBFE;text-align:center;color:var(--muted);font-size:13px}.empty h3{color:var(--ink);font-size:16px}.unavailable{padding:28px 17px;margin:16px 0 22px}.doc-icon{width:47px;height:56px;display:block;margin:0 auto 17px;color:var(--blue)}.scroll{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;margin:12px 0}.scroll:focus-visible{outline:3px solid var(--blue);outline-offset:3px}table{border-collapse:collapse;width:100%;text-align:left;font-size:12px}th{font-size:11px;font-weight:650;color:#5B6C85;background:#F4F6FA;white-space:nowrap}th,td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}th button{font-size:11px;padding:0;border:0;border-radius:0;background:transparent;white-space:nowrap;text-align:left}td.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}tbody tr.selected{background:#FDF1F5}tbody tr:hover{background:#F7F9FD}.asin-button{border:0;color:var(--blue);font-size:12px;padding:0;background:transparent;text-align:left;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.ranking{min-width:720px}.attribute-table{min-width:370px}.attribute-table td{overflow-wrap:anywhere}.pager{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:11px;color:var(--muted);margin:12px 0}.pager button{padding:5px 9px;font-size:12px}.detail{background:#F7F9FD;border:1px solid var(--line);border-radius:10px;margin-top:18px;padding:16px}.detail-title{overflow-wrap:anywhere;font-weight:700;font-size:15px;margin-bottom:4px}.detail-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.mini{background:white;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:11px;color:var(--muted)}.mini strong{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}.review{border:1px solid var(--line);border-radius:8px;margin:9px 0;background:white;overflow:hidden}.review summary{cursor:pointer;padding:11px 12px;font-size:12px;overflow-wrap:anywhere}.review summary .review-title{font-weight:650}.review summary .review-meta{display:block;font-size:10px;color:var(--muted);margin-top:3px}.review-body{padding:0 12px 12px;font-size:12px;overflow-wrap:anywhere}.review blockquote{margin:0 0 9px;white-space:pre-wrap;border-left:2px solid var(--rose);padding:2px 0 2px 10px}.provenance{font-size:10px;color:var(--muted);overflow-wrap:anywhere}.source-excerpt{margin:7px 0}.source-excerpt summary{font-size:12px;cursor:pointer;font-weight:600}.source-excerpt pre{font:11px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;background:#F7F9FD;padding:10px;border-radius:6px}.compare-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:15px 0}.compare-card{border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;overflow-wrap:anywhere}.compare-card blockquote{margin:8px 0;white-space:pre-wrap}.coverage-unavailable{font-size:11px;color:var(--muted);margin:7px 0}.footer{margin-top:24px;border-top:1px solid var(--line);padding-top:17px;font-size:11px;color:var(--muted)}.footer p{margin-bottom:5px}.methodology{margin-top:20px;background:white;border:1px solid var(--line);border-radius:9px;padding:12px 16px}.methodology summary{font-weight:600;cursor:pointer;font-size:12px}.methodology p,.methodology li{font-size:12px;color:var(--muted);margin-top:9px}.methodology code{font-size:11px;overflow-wrap:anywhere}.status-line{min-height:20px;margin:8px 0;font-size:11px;color:var(--muted)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}
+@media(min-width:1400px){.panel{padding:22px}.compare-grid.has-pair{grid-template-columns:1fr 1fr}}
+@media(max-width:1100px){.wrap{padding:24px}.workflow{grid-template-columns:1fr 1fr}.workflow>.panel:last-child{grid-column:1/-1}.ranking{min-width:800px}.detail-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){.wrap{padding:18px 13px}.header{display:block}.header .badge{margin-top:14px}.subtitle{font-size:14px}.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:14px}.metric{font-size:29px}.metric.words{font-size:21px;line-height:1.75}.workflow{display:flex;flex-direction:column;gap:15px}.panel{width:100%;padding:17px}.control{max-width:none;min-width:140px}.filters{gap:10px}.reset{width:100%}.detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.card-note{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>/*__PLOTLY__*/</script>
+</head>
+<body>
+<div class="wrap">
+<header class="header"><div><div class="eyebrow">Amazon Appliances category manager</div><h1>Appliance Listing Review</h1><p class="subtitle">Turn customer feedback into clearer, more complete product listings.</p></div><span id="mode" class="badge blue"></span></header>
+<p id="sample-note" class="scope-note"></p>
+<form id="filters" class="filters" aria-label="Global review filters">
+<div class="control" id="type-control" hidden><label for="type-filter">Product Type</label><select id="type-filter"></select></div>
+<div class="control"><label for="rating-filter">Rating</label><select id="rating-filter"><option value="all">All ratings</option><option value="low">1–2 stars</option><option value="1">1 star</option><option value="2">2 stars</option><option value="3">3 stars</option><option value="4">4 stars</option><option value="5">5 stars</option></select></div>
+<div class="control"><label for="year-filter">Review date</label><select id="year-filter"><option value="all">All dates</option></select></div>
+<div class="control"><label for="verified-filter">Verified purchase</label><select id="verified-filter"><option value="all">All reviews</option><option value="yes">Verified</option><option value="no">Not verified</option></select></div>
+<button type="button" class="reset" id="reset">Reset</button>
+</form>
+<div class="summary" aria-label="Filtered review summary">
+<article class="card"><p class="card-label">Reviews</p><p class="metric" id="reviews-value">—</p><p class="card-note">Customer review rows in current scope</p></article>
+<article class="card"><p class="card-label">Low-rated reviews</p><p class="metric" id="low-value">—</p><p class="card-note" id="low-note"></p></article>
+<article class="card"><p class="card-label">Reviewed parent ASINs</p><p class="metric" id="parents-value">—</p><p class="card-note">Distinct parents in current reviews</p></article>
+<article class="card"><p class="card-label">Metadata match coverage</p><p class="metric words" id="match-value">—</p><p class="card-note" id="match-note"></p></article>
+</div>
+<p class="sr-only" id="scope-status" role="status" aria-live="polite"></p>
+<main class="workflow">
+<section class="panel" aria-labelledby="concerns-heading">
+<div class="panel-heading"><span class="step" aria-hidden="true">1</span><h2 id="concerns-heading">Find recurring customer concerns</h2></div>
+<p class="panel-caption">Identify topics mentioned in 1–2-star reviews.</p>
+<div id="concern-chart" class="chart" role="img" aria-label="Concern counts and shares"></div>
+<p id="concern-caption" class="chart-caption"></p>
+<div class="selection-control"><label for="concern-select">Concern evidence</label><select id="concern-select"><option value="">All concerns</option></select></div>
+<div id="concern-selection"></div>
+<hr class="divider"><h3>Review rating mix</h3>
+<div id="rating-chart" class="chart donut" role="img" aria-label="Rating distribution"></div>
+<p id="rating-caption" class="chart-caption"></p>
+<hr class="divider"><h3>Supporting review evidence</h3><p class="small muted">Expand a review to read the original cleaned text.</p>
+<div id="concern-evidence"></div><button type="button" id="more-evidence" hidden>Show more reviews</button>
+</section>
+<section class="panel" aria-labelledby="metadata-heading">
+<div class="panel-heading"><span class="step" aria-hidden="true">2</span><h2 id="metadata-heading">Check listing information and metadata gaps</h2></div>
+<p class="panel-caption">Compare review concerns with documented listing information.</p>
+<div id="metadata-state"></div>
+<div id="coverage-section" hidden><h3>Non-empty listing field coverage</h3><div id="coverage-chart" class="chart" role="img" aria-label="Listing field coverage"></div><div id="coverage-unavailable"></div><p id="coverage-caption" class="chart-caption"></p></div>
+<h3>Concern-to-attribute comparison</h3><p id="comparison-caption" class="small muted"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Concern to attribute comparison table"><table class="attribute-table"><thead><tr><th scope="col">Concern / attribute</th><th scope="col">Supporting reviews</th><th scope="col">Assessment</th></tr></thead><tbody id="comparison-body"></tbody></table></div>
+<div id="comparison-evidence"></div>
+<p class="chart-caption">Field coverage measures populated content. It does not establish attribute accuracy or clarity. Unavailable metadata does not establish a missing listing attribute.</p>
+</section>
+<section class="panel" aria-labelledby="ranking-heading">
+<div class="panel-heading"><span class="step" aria-hidden="true">3</span><h2 id="ranking-heading">Prioritize listings for investigation</h2></div>
+<p id="ranking-caption" class="panel-caption"></p>
+<form id="product-form" class="selection-control"><label for="product-search">Select parent ASIN</label><div class="selection-line"><input id="product-search" type="search" list="parents-list" placeholder="Search parent ASIN…" autocomplete="off"><datalist id="parents-list"></datalist><button type="submit">Select</button></div><p class="status-line" id="product-message" role="status"></p></form>
+<div id="product-selection"></div>
+<p class="small muted">Scroll the table to see all columns. Select column headings to sort.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Listing investigation ranking, horizontally scrollable"><table class="ranking"><thead id="ranking-head"></thead><tbody id="ranking-body"></tbody></table></div>
+<div class="pager"><button type="button" id="prev">Previous</button><span id="page-status"></span><button type="button" id="next">Next</button></div>
+<p class="chart-caption" id="gap-caption"></p>
+<div id="product-detail" class="detail"></div>
+</section>
+</main>
+<details class="methodology"><summary>Methods, screening rules, and limitations</summary><p>Only reviews rated 1 or 2 are screened. Matching uses lowercase review titles and bodies, word-boundary regular expressions, and the exclusions below. Each review counts once per concern and may support several concerns. Unmatched low-rated reviews remain in the denominator. Wording can be ambiguous, negated, or unrelated to a listing information gap.</p><p>Exclude a match immediately preceded by no, not, never, or without (optionally followed by too, very, any, a, or the); also exclude a match immediately followed by not, optionally after is, was, are, or were. These rules reduce some false matches but do not resolve sentiment or meaning.</p><div id="rule-details"></div><p>Metadata comparisons search features, description, and structured details (preserving keys, values, and units). A potential information gap requires all three fields to be available in the source schema and no attribute evidence. An empty available field can support a gap. Any unavailable required field makes the comparison “Manual review needed.” Available evidence does not establish that a listing is correct or clear.</p><p>Investigation priority counts distinct filtered low-rated reviews supporting at least one potential gap: High ≥ 3, Medium = 2, Low = 1. A review is counted once even if it supports multiple gaps. With assessable metadata and no supported gap, use “No gap signal under these rules”; otherwise use “Not assessable.” Supported priority is retained when other comparisons are incomplete, and that limitation is disclosed. Without metadata, order by low-rated count, total count, then parent ASIN.</p><p>Product selection changes detail evidence only. Concern selection changes supporting evidence and attribute highlighting only. Neither changes global cards, chart denominators, or the underlying investigation ranking. Parent-level signals do not establish that every variant has the same issue.</p></details>
+<footer class="footer"><p id="source-footer"></p><p id="metadata-footer"></p><p>Findings describe the supplied sample, not the full Amazon Appliances category. Concern matches and potential gaps support manual investigation; they do not prove defects, incorrect listings, historical omissions, sales effects, or inventory needs. Metadata may differ from what a customer saw at purchase.</p><p>Prepared with Jamie’s cleaning notebook. All controls and charts work locally; no server, external requests, or credentials are required.</p></footer>
+</div>
+<script id="dashboard-data" type="application/json">/*__DATA__*/</script>
+<script>
+'use strict';
+const DATA=JSON.parse(document.getElementById('dashboard-data').textContent);
+const $=id=>document.getElementById(id), fmt=n=>new Intl.NumberFormat('en-US').format(n), pct=(n,d)=>d?`${(100*n/d).toFixed(1)}%`:'N/A';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=v=>new Date(v).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+const metadata=DATA.metadata, meta=new Map((metadata?.records||[]).map(r=>[r.parent_asin,r]));
+const RULES=new Map(DATA.concerns.map(c=>[c.id,c]));
+const ALL_PARENTS=[...new Set(DATA.reviews.map(r=>r.parent_asin))].sort();
+const hasTypes=!!metadata&&metadata.available.product_type&&metadata.records.some(r=>r.product_type?.trim());
+const state={rating:'all',year:'all',verified:'all',type:'all',parent:'',concern:'',sort:'default',direction:'desc',page:0,evidenceLimit:3,productLimit:3};
+const priorityOrder={'High':0,'Medium':1,'Low':2,'No gap signal under these rules':3,'Not assessable':4};
+const tags=r=>DATA.tags[r.original_row_number]||[];
+const hasConcern=(r,c)=>tags(r).some(t=>t.id===c);
+const getType=p=>meta.get(p)?.product_type?.trim()||'__unknown__';
+const content=v=>v==null?'':typeof v==='string'?v.trim():Array.isArray(v)?v.map(content).join(' '):typeof v==='object'?Object.entries(v).filter(([,x])=>content(x)).map(([k,x])=>`${k}: ${content(x)}`).join(' '):String(v);
+function aggregate(){
+  const reviews=DATA.reviews.filter(r=>(state.rating==='all'||(state.rating==='low'?r.rating<=2:r.rating===Number(state.rating)))&&(state.year==='all'||r.timestamp.slice(0,4)===state.year)&&(state.verified==='all'||r.verified_purchase===(state.verified==='yes'))&&(!hasTypes||state.type==='all'||getType(r.parent_asin)===state.type));
+  const low=reviews.filter(r=>r.rating<=2), groups=new Map();
+  for(const r of reviews){if(!groups.has(r.parent_asin))groups.set(r.parent_asin,[]);groups.get(r.parent_asin).push(r)}
+  const parents=[...groups.keys()],matched=parents.filter(p=>meta.has(p));
+  const concerns=DATA.concerns.map(c=>({...c,count:low.filter(r=>hasConcern(r,c.id)).length})).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label));
+  const coverage=['product_title','features','description','details'].map(f=>({field:f,available:!!metadata?.available[f],count:matched.filter(p=>DATA.assessments[p].populated[f]).length}));
+  const ranking=[...groups].map(([p,rows])=>{
+    const row={parent_asin:p,total:rows.length,low:rows.filter(r=>r.rating<=2).length,gap_count:null,attributes:[],priority:'Not assessable',incomplete:false};
+    if(meta.has(p)){
+      const concerns=DATA.assessments[p].concerns,relevant=new Set(rows.flatMap(r=>tags(r).map(t=>t.id))),gaps=new Set([...relevant].filter(c=>concerns[c].status==='Potential information gap'));
+      const incomplete=[...relevant].some(c=>concerns[c].status==='Manual review needed');
+      const count=rows.filter(r=>tags(r).some(t=>gaps.has(t.id))).length;
+      const possible=['features','description','details'].every(f=>metadata.available[f])||[...relevant].some(c=>concerns[c].status!=='Manual review needed');
+      Object.assign(row,{gap_count:possible?count:null,attributes:[...gaps].map(c=>concerns[c].attribute).sort(),incomplete,priority:count>=3?'High':count===2?'Medium':count===1?'Low':incomplete||!possible?'Not assessable':'No gap signal under these rules'});
+    }
+    return row;
+  });
+  ranking.sort((a,b)=>metadata?(priorityOrder[a.priority]-priorityOrder[b.priority]||(b.gap_count??-1)-(a.gap_count??-1)||b.attributes.length-a.attributes.length||a.parent_asin.localeCompare(b.parent_asin)):(b.low-a.low||b.total-a.total||a.parent_asin.localeCompare(b.parent_asin)));
+  const ratings=[low.length,reviews.filter(r=>r.rating===3).length,reviews.filter(r=>r.rating>=4).length];
+  return {reviews,low,groups,parents,matched,concerns,coverage,ranking,ratings};
+}
+const colors={ink:'#22324A',muted:'#65748B',rose:'#D4778A',burgundy:'#940B32',blue:'#3879C4'};
+const plotConfig={responsive:true,displayModeBar:false,staticPlot:false,scrollZoom:false};
+const plotLayout={paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{family:'-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',size:11,color:colors.ink},showlegend:false,dragmode:false};
+const emptyHTML=text=>`<div class="empty">${esc(text)}</div>`;
+function emptyChart(id,text){if($(id).data)Plotly.purge($(id));$(id).innerHTML=emptyHTML(text)}
+function renderCards(s){
+  $('reviews-value').textContent=fmt(s.reviews.length);$('low-value').textContent=fmt(s.low.length);$('low-note').textContent=`${pct(s.low.length,s.reviews.length)} of filtered reviews · 1–2 stars`;
+  $('parents-value').textContent=fmt(s.parents.length);$('match-value').textContent=metadata?pct(s.matched.length,s.parents.length):'Not supplied';
+  $('match-note').textContent=metadata?`${fmt(s.matched.length)} / ${fmt(s.parents.length)} reviewed parents matched`:'Listing metadata is unavailable';
+  $('scope-status').textContent=`${fmt(s.reviews.length)} reviews, ${fmt(s.low.length)} low-rated reviews, ${fmt(s.parents.length)} reviewed parents.`;
+}
+function reviewHTML(r){
+  const label=tags(r).map(t=>RULES.get(t.id).label).join(', ');
+  return `<details class="review"><summary><span class="review-title">${r.rating} ★ · ${esc(r.title||'Untitled review')}</span><span class="review-meta">${esc(date(r.timestamp))} · ${r.verified_purchase?'Verified purchase':'Not verified'} · ${fmt(r.helpful_vote)} helpful votes</span></summary><div class="review-body"><blockquote>${esc(r.text)}</blockquote><p class="provenance">Item ASIN: ${esc(r.asin)} · Parent ASIN: ${esc(r.parent_asin)}<br>Source: ${esc(DATA.cleaned)} · original row ${r.original_row_number}${label?`<br>Screening matches: ${esc(label)}`:''}</p></div></details>`;
+}
+function renderConcerns(s){
+  const items=s.concerns;
+  if(!s.reviews.length)emptyChart('concern-chart','No reviews match these filters');
+  else if(!s.low.length)emptyChart('concern-chart','No low-rated reviews under these filters. No concern evidence is available.');
+  else{
+    if(!$('concern-chart').data)$('concern-chart').innerHTML='';
+    Plotly.react('concern-chart',[{type:'bar',orientation:'h',y:items.map(c=>c.label),x:items.map(c=>c.count),customdata:items.map(c=>c.id),
+      marker:{color:items.map(c=>state.concern===c.id?colors.burgundy:colors.rose)},text:items.map(c=>`${fmt(c.count)} (${pct(c.count,s.low.length)})`),textposition:'outside',cliponaxis:false,
+      hovertemplate:'%{y}<br>%{text} of all filtered low-rated reviews<extra></extra>'}],
+      {...plotLayout,height:300,margin:{l:118,r:85,t:8,b:12},bargap:.42,yaxis:{autorange:'reversed',fixedrange:true},xaxis:{visible:false,range:[0,Math.max(1,...items.map(c=>c.count))*1.3],fixedrange:true}},plotConfig);
+    $('concern-chart').removeAllListeners('plotly_click');$('concern-chart').on('plotly_click',e=>selectConcern(e.points[0].customdata));
+  }
+  $('concern-chart').setAttribute('aria-label',items.map(c=>`${c.label}: ${c.count}, ${pct(c.count,s.low.length)}`).join('; '));
+  $('concern-caption').textContent=`Shares use all ${fmt(s.low.length)} filtered low-rated reviews. Categories may overlap; unmatched reviews remain in the denominator.`;
+  $('concern-select').innerHTML='<option value="">All concerns</option>'+items.map(c=>`<option value="${c.id}">${esc(c.label)} · ${fmt(c.count)}</option>`).join('');$('concern-select').value=state.concern;
+  $('concern-selection').innerHTML=state.concern?`<div class="selected-note"><span>${esc(RULES.get(state.concern).label)} evidence selected</span><button class="text-button" data-clear-concern>Clear concern</button></div>`:'';
+  if(!s.reviews.length)emptyChart('rating-chart','No reviews match these filters');
+  else{
+    if(!$('rating-chart').data)$('rating-chart').innerHTML='';
+    Plotly.react('rating-chart',[{type:'pie',domain:{x:[0,.55],y:[0,1]},labels:['1–2 stars','3 stars','4–5 stars'],values:s.ratings,hole:.7,sort:false,direction:'clockwise',marker:{colors:[colors.rose,'#C3CDDB','#4B607A']},textinfo:'none',hovertemplate:'%{label}: %{value} reviews<extra></extra>',showlegend:true}],
+      {...plotLayout,height:185,margin:{l:0,r:0,t:5,b:5},showlegend:true,legend:{x:.62,y:.5,xanchor:'left',font:{size:11}},annotations:[{x:.275,y:.5,xanchor:'center',yanchor:'middle',text:`<b>${fmt(s.reviews.length)}</b><br>reviews`,showarrow:false,font:{size:13}}]},plotConfig);
+  }
+  $('rating-caption').textContent=`Of ${fmt(s.reviews.length)} filtered reviews: 1–2 stars ${fmt(s.ratings[0])} (${pct(s.ratings[0],s.reviews.length)}); 3 stars ${fmt(s.ratings[1])} (${pct(s.ratings[1],s.reviews.length)}); 4–5 stars ${fmt(s.ratings[2])} (${pct(s.ratings[2],s.reviews.length)}).`;
+  const evidence=s.low.filter(r=>!state.concern||hasConcern(r,state.concern)).sort((a,b)=>b.helpful_vote-a.helpful_vote||a.original_row_number-b.original_row_number);
+  $('concern-evidence').innerHTML=evidence.length?evidence.slice(0,state.evidenceLimit).map(reviewHTML).join(''):emptyHTML(s.reviews.length?'No supporting low-rated reviews for this concern under the active filters.':'No reviews match these filters');
+  $('more-evidence').hidden=evidence.length<=state.evidenceLimit;
+}
+function selectConcern(c){state.concern=state.concern===c?'':c;state.evidenceLimit=3;state.productLimit=3;render()}
+function unavailableHTML(title,explanation){return `<div class="empty unavailable"><svg class="doc-icon" viewBox="0 0 48 58" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 2h22l11 11v40a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Z"/><path d="M30 2v12h12M14 25h20M14 34h20M14 43h14"/></svg><h3>${esc(title)}</h3><p>${esc(explanation)}</p></div>`}
+function renderMetadata(s){
+  const selected=state.parent,record=meta.get(selected),rows=selected?(s.groups.get(selected)||[]):s.low;
+  $('coverage-section').hidden=!metadata;
+  if(!metadata)$('metadata-state').innerHTML=unavailableHTML('Listing metadata not supplied','Listing comparisons and attribute coverage require a documented metadata input.');
+  else{
+    $('metadata-state').innerHTML=selected&&!record?unavailableHTML('No matching metadata record',`Parent ASIN ${selected} is unmatched. Listing attributes cannot be assessed.`):`<p class="status-line">${fmt(s.matched.length)} of ${fmt(s.parents.length)} reviewed parents matched. ${selected?`Evidence selection: ${esc(selected)}`:'Select a parent ASIN to compare source excerpts.'}</p>`;
+    const available=s.coverage.filter(c=>c.available),label={product_title:'Listing title',features:'Features',description:'Description',details:'Details'};
+    if(!s.reviews.length)emptyChart('coverage-chart','No reviews match these filters');
+    else if(!s.matched.length)emptyChart('coverage-chart','N/A — no matched reviewed parents');
+    else if(!available.length)emptyChart('coverage-chart','Source fields unavailable');
+    else{
+      if(!$('coverage-chart').data)$('coverage-chart').innerHTML='';
+      Plotly.react('coverage-chart',[{type:'bar',orientation:'h',x:available.map(c=>100*c.count/s.matched.length),y:available.map(c=>label[c.field]),text:available.map(c=>`${c.count}/${s.matched.length} (${pct(c.count,s.matched.length)})`),textposition:'outside',cliponaxis:false,marker:{color:colors.blue},hovertemplate:'%{y}: %{text}<extra></extra>'}],
+        {...plotLayout,height:210,margin:{l:85,r:115,t:8,b:20},xaxis:{range:[0,115],visible:false,fixedrange:true},yaxis:{autorange:'reversed',fixedrange:true},bargap:.45},plotConfig);
+    }
+    $('coverage-unavailable').innerHTML=s.coverage.filter(c=>!c.available).map(c=>`<p class="coverage-unavailable">${label[c.field]}: Source field unavailable</p>`).join('');
+    $('coverage-caption').textContent=`Denominator: ${fmt(s.matched.length)} distinct matched reviewed parents. A populated field is not proof that a relevant attribute is explained.`;
+  }
+  const denominator=rows.filter(r=>r.rating<=2).length;
+  $('comparison-caption').textContent=selected?`Selected parent ${selected} · counts / ${fmt(denominator)} low-rated reviews in current scope`:`Counts / ${fmt(s.low.length)} globally filtered low-rated reviews. Select a parent to assess its attributes.`;
+  $('comparison-body').innerHTML=DATA.concerns.map(c=>{
+    const count=rows.filter(r=>hasConcern(r,c.id)).length;
+    const assessment=!metadata?'Listing metadata not supplied':!selected?'Select parent ASIN':!record?'No matching metadata record':!rows.length?'No reviews under these filters':!count?'No supporting low-rated reviews':DATA.assessments[selected].concerns[c.id].status;
+    return `<tr${state.concern===c.id?' class="selected"':''}><td><button type="button" class="asin-button" data-concern="${c.id}">${esc(c.label)}</button><br><span class="small muted">${esc(c.attribute)}</span></td><td class="num">${fmt(count)} / ${fmt(denominator)}</td><td><span class="badge${assessment==='Potential information gap'?' high':assessment==='Available evidence'?' blue':''}">${esc(assessment)}</span></td></tr>`;
+  }).join('');
+  let html='';
+  if(selected&&record){
+    html=`<h3>Review versus listing evidence</h3>`;
+    if(!rows.length)html+=emptyHTML('This selected parent has no reviews under the active filters.');
+    else{
+      const supported=rows.filter(r=>r.rating<=2&&(!state.concern||hasConcern(r,state.concern)));
+      html+=`<div class="compare-grid has-pair"><div class="compare-card"><h3>Customer review</h3>${supported.length?reviewHTML(supported[0]):'<p class="muted">No supporting low-rated review for this selection.</p>'}</div><div class="compare-card"><h3>Listing source</h3><p>${esc(record.product_title||selected)}</p><p class="provenance">${esc(metadata.path)} · line ${record.source_line}</p></div></div>`;
+      const rules=state.concern?[RULES.get(state.concern)]:DATA.concerns.filter(c=>rows.some(r=>hasConcern(r,c.id)));
+      html+=rules.map(c=>{const a=DATA.assessments[selected].concerns[c.id];return `<div class="compare-card"><strong>${esc(c.attribute)}</strong><p><span class="badge">${esc(a.status)}</span></p><p class="small muted">Searched: ${esc(a.searched.join(', ')||'no available fields')}</p>${a.excerpts.map(x=>`<details class="source-excerpt"><summary>${esc(x.field)} · matching source content</summary><pre>${esc(x.text)}</pre></details>`).join('')}<p class="small">Manual check: compare ${esc(c.attribute.toLowerCase())} with the relevant variant and review context; confirm units, clarity, and the date of listing information.</p></div>`}).join('');
+    }
+    html+='<h3 style="margin-top:16px">Full listing fields</h3>'+['product_title','features','description','details'].map(f=>`<details class="source-excerpt"><summary>${esc(f)}${metadata.available[f]?'':' · Source field unavailable'}</summary><pre>${esc(metadata.available[f]?(typeof record[f]==='object'&&record[f]!==null?JSON.stringify(record[f],null,2):record[f]||'(Empty available field)'):'Source field unavailable')}</pre></details>`).join('');
+  }
+  $('comparison-evidence').innerHTML=html;
+}
+function sortedRanking(s){
+  const rows=[...s.ranking];if(state.sort==='default')return rows;
+  rows.sort((a,b)=>{
+    let x,y;if(state.sort==='parent_asin'){x=a.parent_asin;y=b.parent_asin}
+    else if(state.sort==='priority'){x=priorityOrder[a.priority];y=priorityOrder[b.priority]}
+    else if(state.sort==='attributes'){x=a.gap_count===null?null:a.attributes.length;y=b.gap_count===null?null:b.attributes.length}
+    else if(state.sort==='low_share'){x=a.low/a.total;y=b.low/b.total}
+    else{x=a[state.sort];y=b[state.sort]}
+    if(x===null||y===null)return x===y?a.parent_asin.localeCompare(b.parent_asin):x===null?1:-1;
+    const cmp=typeof x==='string'?x.localeCompare(y):x-y;
+    return cmp*(state.direction==='asc'?1:-1)||a.parent_asin.localeCompare(b.parent_asin);
+  });return rows;
+}
+function renderRanking(s){
+  $('ranking-caption').textContent=metadata?'Transparent investigation priorities based on supported potential gaps.':'Review-only order: low-rated count, total reviews, then parent ASIN.';
+  $('gap-caption').textContent=metadata?'Gap reviews count distinct low-rated reviews once across all potential-gap attributes. N/A means no assessment is possible.':'Gap metrics: N/A · All priorities: Not assessable. Review evidence alone cannot establish missing listing information.';
+  $('product-selection').innerHTML=state.parent?`<div class="selected-note"><span>Selected parent: <strong>${esc(state.parent)}</strong>${meta.get(state.parent)?.product_title?`<br>${esc(meta.get(state.parent).product_title)}`:''}</span><button type="button" class="text-button" data-clear-parent>Clear selection</button></div>`:'';
+  const columns=[['parent_asin','Parent ASIN'],['total','Reviews'],['low','Low-rated'],['low_share','Low-rated share'],['gap_count','Gap reviews'],['attributes','Potential-gap attributes'],['priority','Priority']];
+  $('ranking-head').innerHTML='<tr>'+columns.map(([key,label])=>`<th scope="col" aria-sort="${state.sort===key?(state.direction==='asc'?'ascending':'descending'):'none'}"><button type="button" data-sort="${key}">${label} ${state.sort===key?(state.direction==='asc'?'↑':'↓'):'↕'}</button></th>`).join('')+'</tr>';
+  const rows=sortedRanking(s),pages=Math.max(1,Math.ceil(rows.length/8));state.page=Math.min(state.page,pages-1);
+  const start=state.page*8;
+  $('ranking-body').innerHTML=rows.length?rows.slice(start,start+8).map(r=>`<tr${state.parent===r.parent_asin?' class="selected"':''}><td><button type="button" class="asin-button" data-parent="${esc(r.parent_asin)}" aria-pressed="${state.parent===r.parent_asin}">${esc(r.parent_asin)}</button>${meta.get(r.parent_asin)?.product_title?`<br><span>${esc(meta.get(r.parent_asin).product_title)}</span>`:''}${hasTypes?`<br><span class="small muted">${esc(meta.get(r.parent_asin)?.product_type||'Unknown / unavailable')}</span>`:''}</td><td class="num">${fmt(r.total)}</td><td class="num">${fmt(r.low)}</td><td class="num">${pct(r.low,r.total)}</td><td class="num">${r.gap_count===null?'N/A':fmt(r.gap_count)}</td><td>${r.gap_count===null?'N/A':esc(r.attributes.join(', ')||'None')}</td><td><span class="badge ${r.priority.toLowerCase()}">${esc(r.priority)}</span>${r.incomplete?'<br><span class="small muted">Incomplete assessment</span>':''}</td></tr>`).join(''):'<tr><td colspan="7">No reviews match these filters</td></tr>';
+  $('prev').disabled=state.page===0;$('next').disabled=state.page>=pages-1;$('page-status').textContent=rows.length?`${fmt(start+1)}–${fmt(Math.min(start+8,rows.length))} of ${fmt(rows.length)} parents`:'0 reviewed parents';
+  if(!state.parent){$('product-detail').innerHTML='<div class="empty"><h3>Review listing evidence</h3><p>Select a parent ASIN to explore its reviews.</p></div>';return}
+  const evidence=s.groups.get(state.parent)||[],record=meta.get(state.parent),low=evidence.filter(r=>r.rating<=2),verified=evidence.filter(r=>r.verified_purchase);
+  if(!evidence.length){$('product-detail').innerHTML=`<h3>${esc(state.parent)}</h3>${emptyHTML('This selected parent has no reviews under the active filters. Clear the selection or adjust the filters.')}`;return}
+  const avg=evidence.reduce((n,r)=>n+r.rating,0)/evidence.length;
+  const displayed=evidence.filter(r=>!state.concern||hasConcern(r,state.concern)).sort((a,b)=>a.rating-b.rating||b.helpful_vote-a.helpful_vote||a.original_row_number-b.original_row_number);
+  $('product-detail').innerHTML=`<p class="detail-title">${esc(record?.product_title||state.parent)}</p>${record?.product_title?`<p class="small muted">Parent ASIN: ${esc(state.parent)}</p>`:''}<div class="detail-metrics"><div class="mini"><strong>${fmt(evidence.length)}</strong>Reviews</div><div class="mini"><strong>${fmt(low.length)} · ${pct(low.length,evidence.length)}</strong>Low-rated reviews</div><div class="mini"><strong>${avg.toFixed(1)} ★</strong>Average rating</div><div class="mini"><strong>${fmt(verified.length)} · ${pct(verified.length,evidence.length)}</strong>Verified purchases</div></div><p class="small muted">${state.concern?`Evidence narrowed to ${esc(RULES.get(state.concern).label)}. Product metrics above retain all filtered reviews.`:'Expand customer reviews below. Source identifiers are included for traceability.'}</p>${displayed.length?displayed.slice(0,state.productLimit).map(reviewHTML).join(''):emptyHTML('No supporting reviews for this concern under the active filters.')}${displayed.length>state.productLimit?'<button type="button" data-more-product>Show more product reviews</button>':''}${!record?`<p class="small muted">${metadata?'No matching metadata record.':'Listing metadata not supplied.'}</p>`:''}`;
+}
+function render(){const s=aggregate();renderCards(s);renderConcerns(s);renderMetadata(s);renderRanking(s);window.dashboardScope=s;window.dashboardState=state}
+function selectParent(p){state.parent=p;state.productLimit=3;$('product-search').value=p;$('product-message').textContent='';render()}
+for(const [id,key]of[['rating-filter','rating'],['year-filter','year'],['verified-filter','verified'],['type-filter','type']])$(id).addEventListener('change',e=>{state[key]=e.target.value;state.page=0;state.evidenceLimit=3;state.productLimit=3;render()});
+$('concern-select').addEventListener('change',e=>{state.concern=e.target.value;state.evidenceLimit=3;state.productLimit=3;render()});
+$('filters').addEventListener('submit',e=>e.preventDefault());
+$('product-form').addEventListener('submit',e=>{e.preventDefault();const value=$('product-search').value.trim();const p=ALL_PARENTS.find(p=>p.toLowerCase()===value.toLowerCase());if(p)selectParent(p);else $('product-message').textContent='Choose a parent ASIN from the supplied review sample.'});
+$('reset').addEventListener('click',()=>{Object.assign(state,{rating:'all',year:'all',verified:'all',type:'all',parent:'',concern:'',sort:'default',direction:'desc',page:0,evidenceLimit:3,productLimit:3});$('filters').reset();$('product-search').value='';$('product-message').textContent='';render()});
+$('prev').addEventListener('click',()=>{state.page--;renderRanking(aggregate())});$('next').addEventListener('click',()=>{state.page++;renderRanking(aggregate())});
+$('more-evidence').addEventListener('click',()=>{state.evidenceLimit+=10;renderConcerns(aggregate())});
+document.addEventListener('click',e=>{
+ const parent=e.target.closest('[data-parent]');if(parent){selectParent(parent.dataset.parent);return}
+ const concern=e.target.closest('[data-concern]');if(concern){selectConcern(concern.dataset.concern);return}
+ const sort=e.target.closest('[data-sort]');if(sort){const key=sort.dataset.sort;state.direction=state.sort===key?(state.direction==='asc'?'desc':'asc'):(key==='parent_asin'||key==='priority'?'asc':'desc');state.sort=key;state.page=0;renderRanking(aggregate());return}
+ if(e.target.closest('[data-clear-parent]')){state.parent='';$('product-search').value='';render();$('product-search').focus()}
+ if(e.target.closest('[data-clear-concern]')){state.concern='';render();$('concern-select').focus()}
+ if(e.target.closest('[data-more-product]')){state.productLimit+=10;renderRanking(aggregate())}
+});
+$('mode').textContent=metadata?'Metadata-enabled workflow':'Review-only workflow';
+$('sample-note').textContent=`Bundled Appliances sample · ${fmt(DATA.reviews.length)} reviews · ${date(DATA.start)}–${date(DATA.end)} · ${metadata?'Documented listing metadata supplied':'Listing metadata not supplied'}`;
+for(const year of [...new Set(DATA.reviews.map(r=>r.timestamp.slice(0,4)))].sort().reverse())$('year-filter').insertAdjacentHTML('beforeend',`<option value="${esc(year)}">${esc(year)}</option>`);
+if(hasTypes){$('type-control').hidden=false;$('type-filter').innerHTML='<option value="all">All product types</option>'+[...new Set(metadata.records.map(r=>r.product_type?.trim()).filter(Boolean))].sort().map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')+'<option value="__unknown__">Unknown / unavailable</option>'}
+$('parents-list').innerHTML=ALL_PARENTS.map(p=>`<option value="${esc(p)}">${esc(meta.get(p)?.product_title||p)}</option>`).join('');
+$('source-footer').textContent=`Source: Amazon Reviews 2023 Appliances sample (${DATA.source}) · ${fmt(DATA.reviews.length)} reviews · ${date(DATA.start)}–${date(DATA.end)}. Analysis input: ${DATA.cleaned}.`;
+$('metadata-footer').textContent=metadata?`Metadata: ${metadata.source} · ${metadata.path} · extraction date: ${metadata.extraction_date||'unknown'}. Match coverage uses distinct reviewed parent ASINs.`:'Listing metadata not supplied. Metadata coverage, gaps, and investigation priority cannot be assessed.';
+$('rule-details').innerHTML='<ul>'+DATA.concerns.map(c=>`<li><strong>${esc(c.label)}</strong> → ${esc(c.attribute)}<br>Review regex: <code>${esc(c.pattern)}</code><br>Metadata regex: <code>${esc(c.terms)}</code></li>`).join('')+'</ul>';
+render();
+</script>
+</body>
+</html>

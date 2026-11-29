@@ -10,6 +10,9 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from listing_display import listing_html
+from dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
+
 from appliance_analysis import (
     CONCERNS,
     assess_metadata,
@@ -23,10 +26,6 @@ from appliance_analysis import (
 )
 
 ROOT = Path(__file__).resolve().parent
-RAW_REVIEWS = ROOT / "dataset" / "Appliances_sample.jsonl"
-CLEAN_REVIEWS = ROOT / "output" / "Appliances_cleaned.jsonl"
-QA_REVIEWS = ROOT / "output" / "Appliances_cleaned_50_examples.jsonl"
-DEFAULT_METADATA = ROOT / "output" / "Appliances_metadata_sample.jsonl"
 CPSC_CONTEXT = ROOT / "output" / "cpsc_appliance_context.json"
 
 AMAZON_DATA_URL = "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023"
@@ -111,8 +110,8 @@ st.markdown(
 
 
 @st.cache_data(show_spinner="Validating review data…")
-def load_review_data() -> pd.DataFrame:
-    return load_reviews(CLEAN_REVIEWS, RAW_REVIEWS, QA_REVIEWS)
+def load_review_data(raw_path: Path, clean_path: Path, qa_path: Path) -> pd.DataFrame:
+    return load_reviews(clean_path, raw_path, qa_path)
 
 
 @st.cache_data(show_spinner=False)
@@ -260,7 +259,7 @@ def filtered_reviews(reviews: pd.DataFrame, rating: str, year: str, verified: st
 
 
 try:
-    reviews = load_review_data()
+    reviews = load_review_data(RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS)
 except (ValueError, OSError) as error:
     st.error(f"Review data could not be loaded: {error}")
     st.stop()
@@ -433,7 +432,7 @@ with overview_tab:
             )
             trend_subtitle = (
                 f"{selection_note} · 2017–2022 comparable period</sup><br><sup>"
-                f"2023 excluded: partial through Mar 14 · {partial_support:,} of {len(partial_2023):,} supporting"
+                f"2023 excluded: partial through {reviews.date.max():%b %d} · {partial_support:,} of {len(partial_2023):,} supporting"
             )
             trend_fig = go.Figure(go.Scatter(
                 x=[row["year"] for row in trend_points],
@@ -653,17 +652,24 @@ with product_tab:
                         st.markdown(highlighted(row["text"], selected_rule["pattern"]), unsafe_allow_html=True)
                         st.caption(f"{pd.to_datetime(row['timestamp']).date()} · {verified} · {row['helpful_vote']:,} helpful votes · Item ASIN {row['asin']}")
             with listing_side:
-                st.markdown("#### Exact listing text")
+                st.markdown("#### Exact Listing")
                 if listing and selected_parent in assessments:
                     assessment = assessments[selected_parent]["concerns"][selected_concern]
-                    st.caption("Listing fields checked: " + (", ".join(field.title() for field in assessment["searched"]) or "None available"))
                     matched_fields = {excerpt["field"] for excerpt in assessment["excerpts"]}
                     for field in ("features", "description", "details"):
-                        content = listing_text(listing.get(field))
-                        match_label = " · topic mentioned" if field in matched_fields else " · topic not found"
+                        content = listing_html(listing.get(field), selected_rule["terms"])
+                        match_label = " · topic mentioned" if field in matched_fields else ""
                         with st.expander(f"{field.title()}{match_label}", expanded=field in matched_fields):
-                            st.markdown(highlighted(content, selected_rule["terms"]), unsafe_allow_html=True) if content else st.caption("Field is available but empty.")
-                    st.caption(f"Listing source: {metadata['source']} · Parent product ID {selected_parent}")
+                            if not metadata["available"].get(field):
+                                st.caption("Source field unavailable.")
+                            elif content:
+                                st.markdown(content, unsafe_allow_html=True)
+                            else:
+                                st.caption("Field is available but empty.")
+                    with st.expander("Source and matching details"):
+                        st.caption("Listing fields checked: " + (", ".join(field.title() for field in assessment["searched"]) or "None available"))
+                        st.caption(f"Listing source: {metadata['source']}")
+                        st.caption(f"Parent product ID: {selected_parent}")
                 else:
                     st.info("No matching listing-information record.")
         else:

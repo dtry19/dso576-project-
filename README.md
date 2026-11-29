@@ -65,12 +65,14 @@ To stop the app, press `Ctrl+C` in the terminal.
 
 ## Data scope
 
-The deployed app uses a documented subset of the Amazon Reviews 2023 Appliances category:
+The local app now uses a 10,000-review working subset (not yet deployed). It extends the original 1,000-review sample with 9,000 additional records from the official source. The original files are preserved. This is a deterministic convenience sample, not a random sample.
 
-- **Reviews:** 1,000 review records
-- **Review period:** September 27, 2009 through March 14, 2023
-- **Reviewed Parent ASINs:** 829
-- **Listing metadata:** Matching records for the 829 Parent ASINs represented in the review sample
+Current dashboard sample from the Amazon Reviews 2023 Appliances category:
+
+- **Reviews:** 10,000 review records
+- **Review period:** January 20, 2007 through March 17, 2023
+- **Reviewed Parent ASINs:** 5,224
+- **Listing metadata:** Matching records for all 5,224 reviewed Parent ASINs
 - **Safety data:** Prepared CPSC appliance recall records used only as category-level context
 
 Primary data source: [McAuley Lab Amazon Reviews 2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023)
@@ -80,9 +82,23 @@ Public safety source: [U.S. Consumer Product Safety Commission recalls](https://
 Important bundled project files include:
 
 - `dataset/Appliances_sample.jsonl` — original 1,000-review sample
-- `output/Appliances_cleaned.jsonl` — validated cleaned reviews used by the app
-- `output/Appliances_metadata_sample.jsonl` — listing metadata subset
+- `dataset/Appliances_10000.jsonl` — expanded raw review sample
+- `dataset/Appliances_10000.provenance.json` — source-row references, selection method, and checksums
+- `output/Appliances_cleaned_10000.jsonl` — validated cleaned reviews used by the app
+- `output/Appliances_10000_50_examples.jsonl` — QA subset for the expanded input
+- `output/Appliances_metadata_10000.jsonl` — expanded listing metadata subset
 - `output/cpsc_appliance_context.json` — prepared category-level CPSC context
+
+To reproduce the expanded inputs (requires network access):
+
+```bash
+uv run python expand_reviews.py
+uv run python prepare_metadata.py
+uv run python build_dashboard.py
+uv run python -m unittest test_analysis test_expanded_data -v
+```
+
+`expand_reviews.py` applies the original notebook's text and UTC timestamp transformations to the expanded sample, then reconciles every cleaned row against its raw source before activating the files. `prepare_reviews.py` remains the original 1,000-review notebook workflow. Both Streamlit entry points and the HTML builder use the expanded paths in `dashboard_data.py`.
 
 ## Why we included safety data
 
@@ -97,12 +113,12 @@ The recall records provide category-level context and are not linked directly to
 - A **low-rated review** is a one- or two-star review.
 - A **Parent ASIN** groups related product variants, such as different sizes, colors, or styles.
 - Concern percentages use filtered low-rated reviews as the denominator.
-- The concern trend uses the comparable 2017–2022 period; 2023 is incomplete through March 14 and is shown separately.
+- The concern trend uses the comparable 2017–2022 period; 2023 is incomplete through March 17 and is shown separately.
 - Metadata coverage means that a matching listing record is available. It does not guarantee that every field is complete, clear, or historically identical to what a customer saw.
 
 ## Current limitations
 
-- The app uses a 1,000-review sample rather than the full Amazon Appliances dataset.
+- The app uses a 10,000-review convenience sample rather than the full Amazon Appliances dataset.
 - Many products have only one review in the sample, so product rankings should be treated as investigation leads rather than stable performance estimates.
 - Concern detection and listing-information checks use rules and keyword matching; they can miss context, sarcasm, or alternative wording.
 - CPSC records are category-level context and are not directly matched to Amazon products.

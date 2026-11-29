@@ -10,6 +10,9 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from listing_display import listing_html
+from dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
+
 from appliance_analysis import (
     CONCERNS,
     assess_metadata,
@@ -23,10 +26,6 @@ from appliance_analysis import (
 )
 
 ROOT = Path(__file__).resolve().parent
-RAW_REVIEWS = ROOT / "dataset" / "Appliances_sample.jsonl"
-CLEAN_REVIEWS = ROOT / "output" / "Appliances_cleaned.jsonl"
-QA_REVIEWS = ROOT / "output" / "Appliances_cleaned_50_examples.jsonl"
-DEFAULT_METADATA = ROOT / "output" / "Appliances_metadata_sample.jsonl"
 
 NAVY = "#131A22"
 SLATE = "#232F3E"
@@ -97,8 +96,8 @@ st.markdown(
 
 
 @st.cache_data(show_spinner="Validating review data…")
-def load_review_data() -> pd.DataFrame:
-    return load_reviews(CLEAN_REVIEWS, RAW_REVIEWS, QA_REVIEWS)
+def load_review_data(raw_path: Path, clean_path: Path, qa_path: Path) -> pd.DataFrame:
+    return load_reviews(clean_path, raw_path, qa_path)
 
 
 def build_concern_tags(reviews: pd.DataFrame) -> dict:
@@ -195,7 +194,7 @@ def filtered_reviews(reviews: pd.DataFrame, rating: str, year: str, verified: st
 
 
 try:
-    reviews = load_review_data()
+    reviews = load_review_data(RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS)
 except (ValueError, OSError) as error:
     st.error(f"Review data could not be loaded: {error}")
     st.stop()
@@ -479,22 +478,24 @@ if selected_parent:
                         f"{row['helpful_vote']:,} helpful votes · Item ASIN {row['asin']}"
                     )
         with listing_side:
-            st.markdown("#### Exact listing text")
+            st.markdown("#### Exact Listing")
             if listing and selected_parent in assessments:
                 assessment = assessments[selected_parent]["concerns"][selected_concern]
-                st.caption(
-                    "Listing fields checked: " + (", ".join(field.title() for field in assessment["searched"]) or "None available")
-                )
                 matched_fields = {excerpt["field"] for excerpt in assessment["excerpts"]}
                 for field in ("features", "description", "details"):
-                    content = listing_text(listing.get(field))
-                    match_label = " · topic mentioned" if field in matched_fields else " · topic not found"
+                    content = listing_html(listing.get(field), selected_rule["terms"])
+                    match_label = " · topic mentioned" if field in matched_fields else ""
                     with st.expander(f"{field.title()}{match_label}", expanded=field in matched_fields):
-                        if content:
-                            st.markdown(highlighted(content, selected_rule["terms"]), unsafe_allow_html=True)
+                        if not metadata["available"].get(field):
+                            st.caption("Source field unavailable.")
+                        elif content:
+                            st.markdown(content, unsafe_allow_html=True)
                         else:
                             st.caption("Field is available but empty.")
-                st.caption(f"Listing information source: {metadata['source']} · parent ASIN {selected_parent}")
+                with st.expander("Source and matching details"):
+                    st.caption("Listing fields checked: " + (", ".join(field.title() for field in assessment["searched"]) or "None available"))
+                    st.caption(f"Listing source: {metadata['source']}")
+                    st.caption(f"Parent product ID: {selected_parent}")
             elif metadata:
                 st.info("No matching listing-information record for this parent ASIN.")
             else:
