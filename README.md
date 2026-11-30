@@ -134,3 +134,7 @@ The recall records provide category-level context and are not linked directly to
 ## Optional public showcase preference
 
 **All members agree.** The team consents to the demo video being featured on the course website or shared publicly as part of the course showcase.
+
+## Review reader
+
+Product Review in `new_dashboard.py` shows compact cards with rating, title, date, purchase verification, helpful-vote count, and a verbatim excerpt. Sort by Most helpful, Newest, or Lowest rating and browse five low-rated reviews per page. Product, concern, filter, and sort changes return to the first page. Read full review opens a scrollable reader with the complete source wording and readable paragraph spacing. Compare with listing selects the review's first screened concern (or the current concern); its tooltip names the concern. Review filters, concern rules, and dashboard totals are unchanged.

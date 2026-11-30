@@ -11,6 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from listing_display import listing_html
+from review_cards_ui import render_review_cards
 from dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
 
 from appliance_analysis import (
@@ -274,6 +275,7 @@ with st.sidebar:
         for key in (
             "rating", "year", "verified", "product_type", "concern", "parent",
             "cpsc_term", "cpsc_hazard",
+            "review_sort", "review_cards_scope", "review_cards_page",
         ):
             st.session_state.pop(key, None)
         st.rerun()
@@ -644,13 +646,11 @@ with product_tab:
             with customer_side:
                 st.markdown("#### Customer concern evidence")
                 st.caption(f"{len(matching_reviews):,} supporting low-rated reviews")
-                if not matching_reviews:
-                    st.info("No supporting reviews for this product and concern.")
-                for index, row in enumerate(matching_reviews[:10]):
-                    verified = "Verified purchase" if row["verified_purchase"] else "Not verified"
-                    with st.expander(f"{int(row['rating'])}★ · {row['title'] or 'Untitled review'}", expanded=index == 0):
-                        st.markdown(highlighted(row["text"], selected_rule["pattern"]), unsafe_allow_html=True)
-                        st.caption(f"{pd.to_datetime(row['timestamp']).date()} · {verified} · {row['helpful_vote']:,} helpful votes · Item ASIN {row['asin']}")
+                render_review_cards(
+                    matching_reviews, tags, selected_rule,
+                    [selected_parent, selected_concern, rating_filter, year_filter,
+                     verified_filter, product_type_filter], RAW_REVIEWS,
+                )
             with listing_side:
                 st.markdown("#### Exact Listing")
                 if listing and selected_parent in assessments:
@@ -675,9 +675,12 @@ with product_tab:
         else:
             review_rows = [row for row in evidence["reviews"] if row["rating"] <= 2]
             st.info("Choose a customer concern above to compare review evidence with the exact listing text.")
-            for row in review_rows[:10]:
-                with st.expander(f"{int(row['rating'])}★ · {row['title'] or 'Untitled review'}"):
-                    st.write(row["text"])
+            st.markdown("#### Customer reviews")
+            render_review_cards(
+                review_rows, tags, None,
+                [selected_parent, selected_concern, rating_filter, year_filter,
+                 verified_filter, product_type_filter], RAW_REVIEWS,
+            )
 
         if metadata and selected_parent in assessments:
             relevant = [selected_concern] if selected_concern else [item["id"] for item in CONCERNS]
