@@ -7,6 +7,22 @@ import re
 
 PAGE_SIZE = 5
 SORT_OPTIONS = ('Most helpful', 'Newest', 'Lowest rating')
+SOURCE_REFERENCE = re.compile(r'\[\[(VIDEOID|IMAGEID|ASIN):([^\]\s]+)(?:\s+([^\]]*?))?\]\]', re.I)
+
+
+def review_content(text):
+    """Separate dataset references from readable wording without editing source data."""
+    references = []
+
+    def replace(match):
+        kind, identifier, label = match.groups()
+        references.append({'kind': kind.upper(), 'id': identifier, 'label': label or ''})
+        # Product references contain reviewer-visible names worth keeping in context.
+        return (label or 'Referenced product') if kind.upper() == 'ASIN' else ' '
+
+    text = html.unescape(re.sub(r'<br\s*/?>', '\n', text or '', flags=re.I))
+    text = SOURCE_REFERENCE.sub(replace, text)
+    return re.sub(r'[^\S\n]+', ' ', text).strip(), references
 
 
 def sort_reviews(rows, order):
@@ -24,7 +40,8 @@ def sort_reviews(rows, order):
 
 
 def review_excerpt(text, pattern=None, limit=280):
-    """A contiguous source passage, never a generated or rewritten summary."""
+    """An excerpt of readable source wording, with dataset reference syntax removed."""
+    text, _ = review_content(text)
     if not text:
         return 'No written review text.'
     if len(text) <= limit:
@@ -57,7 +74,7 @@ def review_markup(text, pattern=None):
 
 def reader_paragraphs(text):
     """Preserve wording; add reading breaks when a source paragraph is very long."""
-    text = html.unescape(re.sub(r'<br\s*/?>', '\n', text, flags=re.I))
+    text, _ = review_content(text)
     result = []
     for block in re.split(r'\n\s*\n', text):
         if not block.strip():

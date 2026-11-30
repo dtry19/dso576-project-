@@ -9,7 +9,7 @@ from pathlib import Path
 import streamlit as st
 
 from appliance_analysis import CONCERNS
-from review_cards import PAGE_SIZE, SORT_OPTIONS, reader_paragraphs, review_excerpt, review_markup, sort_reviews
+from review_cards import PAGE_SIZE, SORT_OPTIONS, reader_paragraphs, review_content, review_excerpt, review_markup, sort_reviews
 
 
 @st.cache_data(show_spinner=False)
@@ -26,16 +26,35 @@ def move_review_page(delta):
     st.session_state['review_cards_page'] = max(0, st.session_state.get('review_cards_page', 0) + delta)
 
 
+def reference_note(references):
+    kinds = {reference['kind'] for reference in references}
+    return ' · '.join(label for kind, label in (
+        ('VIDEOID', 'Video referenced'), ('IMAGEID', 'Image referenced'),
+        ('ASIN', 'Product referenced')) if kind in kinds)
+
+
 @st.dialog('Full customer review', width='large')
 def open_review_reader(row, raw_text, pattern):
     st.markdown(f'#### {html.escape(row["title"] or "Untitled review")}')
     date = row['timestamp'].split('T', 1)[0]
     verified = 'Verified purchase' if row['verified_purchase'] else 'Not verified'
     st.caption(f'{int(row["rating"])} out of 5 stars · {date} · {verified} · {int(row["helpful_vote"]):,} helpful votes')
+    _, references = review_content(raw_text)
+    if references:
+        st.caption(reference_note(references))
+        with st.expander('Source evidence details'):
+            if any(r['kind'] in ('VIDEOID', 'IMAGEID') for r in references):
+                st.caption('The source review references media. The media files are not included in this dataset.')
+            for reference in references:
+                label = {'VIDEOID': 'Video', 'IMAGEID': 'Image', 'ASIN': 'Product'}[reference['kind']]
+                st.text(f'{label} reference: {reference["id"]}' +
+                        (f' · {reference["label"]}' if reference['label'] else ''))
+        with st.expander('Original source text'):
+            st.text(raw_text)
     with st.container(height=420, border=True):
         paragraphs = ''.join(f'<p>{review_markup(p, pattern)}</p>' for p in reader_paragraphs(raw_text))
         st.markdown(f'<div class="review-reader-text">{paragraphs or "No written review text."}</div>', unsafe_allow_html=True)
-    st.caption('Original wording preserved; paragraph breaks are adjusted for readability.')
+    st.caption('Review wording preserved; source reference markers are shown separately and paragraph breaks are adjusted for readability.')
     st.caption(f'Review {int(row["original_row_number"])} · Item ASIN {row["asin"]} · Parent ASIN {row["parent_asin"]}')
     if st.button('Close review', key='close_review_reader', width='stretch'):
         st.rerun()
@@ -83,6 +102,9 @@ def render_review_cards(rows, tags, selected_rule, scope, raw_path):
             st.caption(f'{row["timestamp"].split("T", 1)[0]} · {verified} · {int(row["helpful_vote"]):,} helpful votes')
             excerpt = review_excerpt(row['text'], pattern)
             st.markdown(f'<p class="review-card-excerpt">{review_markup(excerpt, pattern)}</p>', unsafe_allow_html=True)
+            _, references = review_content(originals.get(review_id, row['text']))
+            if references:
+                st.caption(reference_note(references) + ' · Open full review for evidence details.')
             read, compare = st.columns(2)
             with read:
                 if st.button('Read full review', key=f'read_review_{review_id}', width='stretch'):

@@ -5,10 +5,63 @@ import unittest
 from pathlib import Path
 
 from appliance_analysis import clean_text
-from review_cards import reader_paragraphs, review_excerpt, review_markup, sort_reviews
+from review_cards import reader_paragraphs, review_content, review_excerpt, review_markup, sort_reviews
 
 
 class ReviewCardTests(unittest.TestCase):
+    def test_media_markers_are_separate_from_readable_evidence(self):
+        source = '[[VIDEOID:abc123]] The lid is thin. [[IMAGEID:image123]] Ice melts.'
+        text, references = review_content(source)
+        self.assertEqual(text, 'The lid is thin. Ice melts.')
+        self.assertEqual(references, [
+            {'kind': 'VIDEOID', 'id': 'abc123', 'label': ''},
+            {'kind': 'IMAGEID', 'id': 'image123', 'label': ''}])
+        self.assertEqual(review_excerpt(source), text)
+        self.assertEqual(reader_paragraphs(source), [text])
+        self.assertEqual(review_excerpt('[[VIDEOID:abc123]]'), 'No written review text.')
+
+    def test_product_reference_keeps_reviewers_product_name(self):
+        text, references = review_content('I bought [[ASIN:B003X46LHG Bubba Brands Mug]] instead.')
+        self.assertEqual(text, 'I bought Bubba Brands Mug instead.')
+        self.assertEqual(references[0]['id'], 'B003X46LHG')
+        self.assertEqual(review_content('Keep [brackets] and [[ordinary text]] intact.')[0],
+                         'Keep [brackets] and [[ordinary text]] intact.')
+
+    def test_bundled_reference_markers_do_not_leak_into_readable_text(self):
+        source = Path(__file__).parent / 'dataset/Appliances_10000.jsonl'
+        count = 0
+        for line in source.read_text().splitlines():
+            raw = json.loads(line)['text']
+            text, references = review_content(raw)
+            if references:
+                count += 1
+                self.assertNotRegex(review_excerpt(raw), r'\[\[(?:VIDEOID|IMAGEID|ASIN):')
+                self.assertNotRegex(' '.join(reader_paragraphs(raw)), r'\[\[(?:VIDEOID|IMAGEID|ASIN):')
+                self.assertTrue(all(r['id'] in raw for r in references))
+        self.assertGreater(count, 0)
+
+    def test_video_notice_and_original_evidence_are_available_in_reader(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_string('''
+import json
+from dashboard_data import CLEAN_REVIEWS, RAW_REVIEWS
+from review_cards_ui import render_review_cards
+row = next(json.loads(line) for line in CLEAN_REVIEWS.read_text().splitlines()
+           if '5a3f6b4ad2e4e41e8ae786900d579a60' in line)
+render_review_cards([row], {}, None, ['test'], RAW_REVIEWS)
+''', default_timeout=20).run()
+        self.assertFalse(app.exception)
+        self.assertNotIn('[[VIDEOID:', ' '.join(m.value for m in app.markdown))
+        self.assertTrue(any('Video referenced' in c.value for c in app.caption))
+        next(b for b in app.button if b.label == 'Read full review').click().run()
+        self.assertFalse(app.exception)
+        self.assertNotIn('[[VIDEOID:', ' '.join(m.value for m in app.markdown))
+        details = next(e for e in app.expander if e.label == 'Source evidence details')
+        self.assertIn('not included in this dataset', details.caption[0].value)
+        self.assertIn('5a3f6b4ad2e4e41e8ae786900d579a60', details.text[0].value)
+        original = next(e for e in app.expander if e.label == 'Original source text')
+        self.assertTrue(original.text[0].value.startswith('[[VIDEOID:'))
+
     def test_excerpts_keep_a_contiguous_source_passage(self):
         text = 'Opening context. ' * 40 + 'The instructions were confusing. ' + 'Ending context. ' * 20
         excerpt = review_excerpt(text, r'\binstructions\b')
