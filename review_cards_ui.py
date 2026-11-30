@@ -33,6 +33,20 @@ def reference_note(references):
         ('ASIN', 'Product referenced')) if kind in kinds)
 
 
+@st.dialog('Video evidence', width='large')
+def open_video_evidence(row, videos):
+    st.markdown(f'#### {html.escape(row["title"] or "Untitled review")}')
+    st.caption(f'Review {int(row["original_row_number"])} · {row["timestamp"].split("T", 1)[0]} · Item ASIN {row["asin"]}')
+    st.info('The source review references a video. Playback is unavailable because this dataset '
+            'does not include the video file or a playable link.')
+    st.caption('The source does not specify why the video is unavailable; privacy restrictions have not been confirmed.')
+    with st.expander('Video source references'):
+        for video in videos:
+            st.text(f'Video reference: {video["id"]}')
+    if st.button('Close video evidence', key='close_video_evidence', width='stretch'):
+        st.rerun()
+
+
 @st.dialog('Full customer review', width='large')
 def open_review_reader(row, raw_text, pattern):
     st.markdown(f'#### {html.escape(row["title"] or "Untitled review")}')
@@ -99,12 +113,20 @@ def render_review_cards(rows, tags, selected_rule, scope, raw_path):
                         f'<span class="review-card-title">{html.escape(row["title"] or "Untitled review")}</span></div>',
                         unsafe_allow_html=True)
             verified = 'Verified purchase' if row['verified_purchase'] else 'Not verified'
-            st.caption(f'{row["timestamp"].split("T", 1)[0]} · {verified} · {int(row["helpful_vote"]):,} helpful votes')
+            _, references = review_content(originals.get(review_id, row['text']))
+            videos = [reference for reference in references if reference['kind'] == 'VIDEOID']
+            with st.container(horizontal=True, vertical_alignment='center'):
+                st.caption(f'{row["timestamp"].split("T", 1)[0]} · {verified} · {int(row["helpful_vote"]):,} helpful votes')
+                if videos:
+                    if st.button('Video evidence · View details', icon=':material/videocam:',
+                                 key=f'video_evidence_{review_id}', type='tertiary',
+                                 help='View video availability and source references for this review.'):
+                        open_video_evidence(row, videos)
             excerpt = review_excerpt(row['text'], pattern)
             st.markdown(f'<p class="review-card-excerpt">{review_markup(excerpt, pattern)}</p>', unsafe_allow_html=True)
-            _, references = review_content(originals.get(review_id, row['text']))
-            if references:
-                st.caption(reference_note(references) + ' · Open full review for evidence details.')
+            other_references = [reference for reference in references if reference['kind'] != 'VIDEOID']
+            if other_references:
+                st.caption(reference_note(other_references) + ' · Open full review for evidence details.')
             read, compare = st.columns(2)
             with read:
                 if st.button('Read full review', key=f'read_review_{review_id}', width='stretch'):

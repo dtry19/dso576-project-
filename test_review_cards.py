@@ -52,7 +52,7 @@ render_review_cards([row], {}, None, ['test'], RAW_REVIEWS)
 ''', default_timeout=20).run()
         self.assertFalse(app.exception)
         self.assertNotIn('[[VIDEOID:', ' '.join(m.value for m in app.markdown))
-        self.assertTrue(any('Video referenced' in c.value for c in app.caption))
+        self.assertEqual(len([b for b in app.button if b.label == 'Video evidence · View details']), 1)
         next(b for b in app.button if b.label == 'Read full review').click().run()
         self.assertFalse(app.exception)
         self.assertNotIn('[[VIDEOID:', ' '.join(m.value for m in app.markdown))
@@ -61,6 +61,27 @@ render_review_cards([row], {}, None, ['test'], RAW_REVIEWS)
         self.assertIn('5a3f6b4ad2e4e41e8ae786900d579a60', details.text[0].value)
         original = next(e for e in app.expander if e.label == 'Original source text')
         self.assertTrue(original.text[0].value.startswith('[[VIDEOID:'))
+
+    def test_direct_video_evidence_action_only_appears_on_video_reviews(self):
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_string('''
+import json
+from dashboard_data import CLEAN_REVIEWS, RAW_REVIEWS
+from review_cards_ui import render_review_cards
+records = [json.loads(line) for line in CLEAN_REVIEWS.read_text().splitlines()]
+video = next(row for row in records if '5a3f6b4ad2e4e41e8ae786900d579a60' in row['text'])
+plain = next(row for row in records if '[[' not in row['text'])
+render_review_cards([video, plain], {}, None, ['test'], RAW_REVIEWS)
+''', default_timeout=20).run()
+        self.assertFalse(app.exception)
+        buttons = [b for b in app.button if b.label == 'Video evidence · View details']
+        self.assertEqual(len(buttons), 1)
+        buttons[0].click().run()
+        self.assertFalse(app.exception)
+        self.assertIn('does not include the video file or a playable link', app.info[0].value)
+        self.assertTrue(any('privacy restrictions have not been confirmed' in c.value for c in app.caption))
+        details = next(e for e in app.expander if e.label == 'Video source references')
+        self.assertIn('5a3f6b4ad2e4e41e8ae786900d579a60', details.text[0].value)
 
     def test_excerpts_keep_a_contiguous_source_passage(self):
         text = 'Opening context. ' * 40 + 'The instructions were confusing. ' + 'Ending context. ' * 20

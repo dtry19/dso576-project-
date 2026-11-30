@@ -741,6 +741,10 @@ with safety_tab:
 date_min = reviews.date.min().date()
 date_max = reviews.date.max().date()
 metadata_source = metadata["source"] if metadata else "Not supplied"
+st.caption('Video evidence: Some source reviews reference videos. Select “Video evidence · View details” '
+           'beside a review’s date to check its evidence. Videos cannot be played in this dashboard because '
+           'the dataset provides reference IDs without video files or playable links. '
+           'The source does not confirm whether privacy restrictions caused their unavailability.')
 st.markdown(
     f'<p class="footer-note"><b>Sources:</b> <a href="{AMAZON_DATA_URL}">Amazon Reviews 2023</a> Appliances sample '
     f'({len(reviews):,} reviews; {date_min} to {date_max}); <a href="{CPSC_DATA_URL}">CPSC recalls</a> category-level safety context. '
