@@ -486,6 +486,7 @@ if selected_parent:
                     content = listing_html(listing.get(field), selected_rule["terms"])
                     match_label = " · topic mentioned" if field in matched_fields else ""
                     with st.expander(f"{field.title()}{match_label}", expanded=field in matched_fields):
+                        # Use statements: Streamlit magic displays inline conditional return values.
                         if not metadata["available"].get(field):
                             st.caption("Source field unavailable.")
                         elif content:
