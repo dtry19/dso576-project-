@@ -10,6 +10,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from investigation_queue import render_save_button, render_investigation_queue, reset_queue_view
 from listing_display import listing_html
 from review_cards_ui import render_review_cards
 from product_comparison import COMPARISON_STATE_KEYS, render_comparison
@@ -280,6 +281,7 @@ with st.sidebar:
             *COMPARISON_STATE_KEYS,
         ):
             st.session_state.pop(key, None)
+        reset_queue_view()
         st.rerun()
     st.divider()
     with st.expander("Optional listing information file"):
@@ -350,8 +352,8 @@ selected_rule = next(
 )
 parent_options = [row["parent_asin"] for row in ranking]
 
-overview_tab, product_tab, comparison_tab, safety_tab = st.tabs(
-    ["Overview", "Product Review", "Compare Products", "Safety Context"]
+overview_tab, product_tab, comparison_tab, queue_tab, safety_tab = st.tabs(
+    ["Overview", "Product Review", "Compare Products", "Investigation Queue", "Safety Context"]
 )
 
 with overview_tab:
@@ -587,6 +589,11 @@ with product_tab:
         selected_rule = next((item for item in CONCERNS if item["id"] == selected_concern), None)
 
     if selected_parent:
+        render_save_button(
+            selected_parent, metadata_lookup, selected_concern,
+            {"rating": rating_filter, "year": year_filter,
+             "verified_purchase": verified_filter, "product_type": product_type_filter},
+        )
         evidence = get_listing_evidence(selected_parent, linked_scope, tags, metadata, selected_concern)
         listing = evidence["listing"]
         title = display_title(listing.get("product_title")) if listing else None
@@ -701,6 +708,12 @@ with comparison_tab:
         active_filters=[rating_filter, year_filter, verified_filter, product_type_filter],
         raw_path=RAW_REVIEWS,
     )
+
+with queue_tab:
+    render_investigation_queue(
+        scope, tags, ranking, metadata_lookup, set(reviews.parent_asin),
+    )
+
 
 with safety_tab:
     st.subheader("Appliance safety context")
