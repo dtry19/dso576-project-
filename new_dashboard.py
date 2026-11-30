@@ -12,6 +12,7 @@ import streamlit as st
 
 from listing_display import listing_html
 from review_cards_ui import render_review_cards
+from product_comparison import COMPARISON_STATE_KEYS, render_comparison
 from dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
 
 from appliance_analysis import (
@@ -276,6 +277,7 @@ with st.sidebar:
             "rating", "year", "verified", "product_type", "concern", "parent",
             "cpsc_term", "cpsc_hazard",
             "review_sort", "review_cards_scope", "review_cards_page",
+            *COMPARISON_STATE_KEYS,
         ):
             st.session_state.pop(key, None)
         st.rerun()
@@ -348,8 +350,8 @@ selected_rule = next(
 )
 parent_options = [row["parent_asin"] for row in ranking]
 
-overview_tab, product_tab, safety_tab = st.tabs(
-    ["Overview", "Product Review", "Safety Context"]
+overview_tab, product_tab, comparison_tab, safety_tab = st.tabs(
+    ["Overview", "Product Review", "Compare Products", "Safety Context"]
 )
 
 with overview_tab:
@@ -692,6 +694,13 @@ with product_tab:
             with st.expander("How this assessment was calculated"):
                 st.caption("The app looks for concern-related terms in features, description, and details. This is a screening check, not a quality judgment.")
                 st.dataframe(pd.DataFrame(status_rows), hide_index=True, width="stretch")
+
+with comparison_tab:
+    render_comparison(
+        scope, tags, metadata_lookup,
+        active_filters=[rating_filter, year_filter, verified_filter, product_type_filter],
+        raw_path=RAW_REVIEWS,
+    )
 
 with safety_tab:
     st.subheader("Appliance safety context")

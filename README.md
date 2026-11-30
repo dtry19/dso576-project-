@@ -23,6 +23,7 @@ The dashboard treats low ratings and concern matches as **screening signals**, n
 
 - **Overview:** Summarizes review volume, low-rated reviews, reviewed products, metadata coverage, recurring customer concerns, rating mix, concern trends, and products to investigate.
 - **Product Review:** Lets the manager select a product and concern, review product-level rating metrics, and compare customer evidence with the exact available listing text.
+- **Compare Products:** Choose two products by name, optionally add a third, and compare average ratings, low-rated review shares, review counts, and verified purchases in one table. Explore concerns and rating distributions or open source-preserving reviews in the shared full-review reader. Sidebar filters apply throughout; minimum review counts are under More options.
 - **Safety Context:** Provides category-level CPSC recall context. These records are not matched directly to dashboard Parent ASINs and do not mean that a dashboard product was recalled.
 - **Global filters:** Rating, review year, verified-purchase status, and product type update the dashboard consistently.
 - **Empty-state handling:** Filter combinations with no matching reviews display an explanation and guidance instead of blank charts or errors.
@@ -62,6 +63,12 @@ http://localhost:8501
 ```
 
 To stop the app, press `Ctrl+C` in the terminal.
+
+To check the comparison feature and its integration:
+
+```bash
+uv run python -m unittest test_product_comparison test_listing_ui test_review_cards -v
+```
 
 ## Data scope
 
