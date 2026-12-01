@@ -8,8 +8,8 @@ from pathlib import Path
 
 import streamlit as st
 
-from appliance_analysis import CONCERNS
-from review_cards import PAGE_SIZE, SORT_OPTIONS, reader_paragraphs, review_content, review_excerpt, review_markup, sort_reviews
+from app.appliance_analysis import CONCERNS
+from app.review_cards import PAGE_SIZE, SORT_OPTIONS, reader_paragraphs, review_content, review_excerpt, review_markup, sort_reviews
 
 
 @st.cache_data(show_spinner=False)

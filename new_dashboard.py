@@ -11,17 +11,17 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from investigation_queue import render_save_button, render_investigation_queue, reset_queue_view
-from listing_display import listing_html
-from review_cards_ui import render_review_cards
-from product_comparison import COMPARISON_STATE_KEYS, render_comparison
-from dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
-from dashboard_navigation import (
+from app.investigation_queue import render_save_button, render_investigation_queue, reset_queue_view
+from app.listing_display import listing_html
+from app.review_cards_ui import render_review_cards
+from app.product_comparison import COMPARISON_STATE_KEYS, render_comparison
+from app.dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
+from app.dashboard_navigation import (
     TAB_KEY, TAB_ORDER, go_to_tab, review_product, compare_product, open_queue,
     resume_investigation, apply_saved_context,
 )
 
-from appliance_analysis import (
+from app.appliance_analysis import (
     CONCERNS,
     assess_metadata,
     get_listing_evidence,
@@ -764,7 +764,7 @@ with safety_tab:
     st.subheader("Appliance safety context")
     st.markdown(f'<div class="source-box"><b>Important:</b> CPSC records are category-level context only. They are not matched to Parent ASINs and do not mean a dashboard product was recalled. <a href="{CPSC_DATA_URL}">Search official CPSC recalls</a>.</div>', unsafe_allow_html=True)
     if not cpsc_context:
-        st.warning("Prepared CPSC context is unavailable. Run prepare_external_context.py to retrieve it from the official API.")
+        st.warning("Prepared CPSC context is unavailable. Run python -m scripts.prepare_external_context to retrieve it from the official API.")
     else:
         recall_rows = []
         for record in cpsc_context["records"]:

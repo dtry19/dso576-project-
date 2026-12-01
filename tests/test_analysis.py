@@ -8,12 +8,12 @@ import warnings
 from pathlib import Path
 
 import pandas as pd
-from appliance_analysis import (CONCERNS, load_reviews, validate_records, load_metadata,
+from app.appliance_analysis import (CONCERNS, load_reviews, validate_records, load_metadata,
     join_reviews_metadata, tag_concerns, assess_metadata, summarize_scope, rank_listings,
     get_listing_evidence, clean_text)
-from build_dashboard import render_dashboard
+from scripts.build_dashboard import render_dashboard
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class AnalysisTests(unittest.TestCase):

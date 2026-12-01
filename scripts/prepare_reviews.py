@@ -5,8 +5,8 @@ import nbformat
 from nbclient import NotebookClient
 
 if __name__ == '__main__':
-    root = Path(__file__).resolve().parent
-    notebook = root / 'dataset/Jamie Data Cleaning.ipynb'
+    root = Path(__file__).resolve().parents[1]
+    notebook = root / 'notebooks/Jamie Data Cleaning.ipynb'
     raw = root / 'dataset/Appliances_sample.jsonl'
     before = [hashlib.sha256(p.read_bytes()).hexdigest() for p in (notebook, raw)]
     nb = nbformat.read(notebook, as_version=4)

@@ -4,8 +4,8 @@ import unittest
 
 from streamlit.testing.v1 import AppTest
 
-from dashboard_navigation import TAB_KEY, TAB_ORDER, apply_saved_context
-from investigation_queue import QUEUE_KEY
+from app.dashboard_navigation import TAB_KEY, TAB_ORDER, apply_saved_context
+from app.investigation_queue import QUEUE_KEY
 
 
 class SavedContextTests(unittest.TestCase):
@@ -26,7 +26,7 @@ class SavedContextTests(unittest.TestCase):
 
 class DashboardNavigationTests(unittest.TestCase):
     def app(self):
-        app = AppTest.from_file(str(Path(__file__).parent / 'new_dashboard.py'), default_timeout=45).run()
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / 'new_dashboard.py'), default_timeout=45).run()
         self.healthy(app)
         return app
 

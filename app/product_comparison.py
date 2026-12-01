@@ -4,9 +4,9 @@ import html
 import plotly.graph_objects as go
 import streamlit as st
 
-from appliance_analysis import CONCERNS
-from review_cards import review_content, review_excerpt, review_markup, sort_reviews
-from review_cards_ui import original_review_texts, open_review_reader, open_video_evidence
+from app.appliance_analysis import CONCERNS
+from app.review_cards import review_content, review_excerpt, review_markup, sort_reviews
+from app.review_cards_ui import original_review_texts, open_review_reader, open_video_evidence
 
 COMPARISON_STATE_KEYS = (
     "comparison_products", "comparison_primary", "comparison_secondary",

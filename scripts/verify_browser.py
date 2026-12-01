@@ -6,10 +6,10 @@ import tempfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from appliance_analysis import load_reviews, tag_concerns, summarize_scope, rank_listings
-from dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS
+from app.appliance_analysis import load_reviews, tag_concerns, summarize_scope, rank_listings
+from app.dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'verification'
 
 
@@ -32,7 +32,7 @@ def verify():
         page = context.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('request', lambda r: requests.append(r.url) if r.url.startswith(('http:', 'https:')) else None)
-        page.goto((ROOT / 'dashboard.html').as_uri())
+        page.goto((ROOT / 'output/dashboard.html').as_uri())
         page.wait_for_function('window.dashboardScope && document.querySelector("#concern-chart").data')
         def scope():
             return page.evaluate('''() => ({reviews: dashboardScope.reviews.length, low: dashboardScope.low.length, parents: dashboardScope.parents.length,
@@ -140,7 +140,7 @@ def verify():
             path.with_suffix('.jsonl.mapping.json').write_text(json.dumps(dict(source='Temporary browser-test fixture',extraction_date=None,
                 fields={f:f for f in record})))
             output=Path(tmp)/'fixture.html'
-            subprocess.run([sys.executable,str(ROOT/'build_dashboard.py'),'--metadata',str(path),'--output',str(output)],check=True,capture_output=True)
+            subprocess.run([sys.executable,'-m','scripts.build_dashboard','--metadata',str(path),'--output',str(output)],check=True,capture_output=True,cwd=ROOT)
             page.goto(output.as_uri());page.wait_for_function('window.dashboardScope && document.querySelector("#coverage-chart").data')
             check(page.locator('#type-control').is_visible(),'Metadata fixture enables source-provided Product Type')
             check(page.locator('#match-note').inner_text().startswith(f'1 / {reviews.parent_asin.nunique():,}'),'Metadata coverage counts distinct matched parents')

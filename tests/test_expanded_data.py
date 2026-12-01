@@ -3,8 +3,8 @@ import hashlib
 import json
 import unittest
 
-from appliance_analysis import load_reviews, load_metadata, join_reviews_metadata
-from dashboard_data import ROOT, RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
+from app.appliance_analysis import load_reviews, load_metadata, join_reviews_metadata
+from app.dashboard_data import ROOT, RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
 
 
 class ExpandedDataTests(unittest.TestCase):

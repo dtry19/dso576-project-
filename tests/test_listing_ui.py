@@ -4,9 +4,9 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
-from appliance_analysis import CONCERNS, load_metadata
-from dashboard_data import DEFAULT_METADATA
-from listing_display import listing_html
+from app.appliance_analysis import CONCERNS, load_metadata
+from app.dashboard_data import DEFAULT_METADATA
+from app.listing_display import listing_html
 
 
 class ListingUITests(unittest.TestCase):
@@ -18,7 +18,7 @@ class ListingUITests(unittest.TestCase):
         terms = next(c['terms'] for c in CONCERNS if c['id'] == 'compatibility')
         for entry_point in ('new_dashboard.py', 'streamlit_app.py'):
             with self.subTest(entry_point=entry_point):
-                app = AppTest.from_file(str(Path(__file__).parent / entry_point),
+                app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / entry_point),
                                         default_timeout=40).run()
                 self.assertFalse(app.exception)
                 for parent in (populated, empty_description):

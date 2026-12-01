@@ -27,7 +27,7 @@ import json
 from pathlib import Path
 import pandas as pd
 import streamlit as st
-from product_comparison import COMPARISON_STATE_KEYS, render_comparison
+from app.product_comparison import COMPARISON_STATE_KEYS, render_comparison
 raw = Path({str(path)!r})
 scope = pd.DataFrame(json.loads(line) for line in raw.read_text().splitlines())
 scope["date"] = pd.to_datetime(scope.timestamp, utc=True)

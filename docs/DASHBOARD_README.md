@@ -1,6 +1,6 @@
 # Appliance Listing Review
 
-Open `dashboard.html` directly in a browser. The HTML includes the full 10,000-review working sample, styles, controls, and Plotly; no server, CDN, API, or credentials are needed. This build uses the review-only workflow because no listing metadata was supplied.
+Open `output/dashboard.html` directly in a browser. The HTML includes the full 10,000-review working sample, styles, controls, and Plotly; no server, CDN, API, or credentials are needed. This build uses the review-only workflow because no listing metadata was supplied.
 
 ## Reproduce
 
@@ -8,15 +8,15 @@ Run these commands from this repository root:
 
 ```sh
 uv sync --frozen
-uv run python expand_reviews.py
-uv run python prepare_metadata.py
-uv run python build_dashboard.py
-uv run python -m unittest test_analysis test_expanded_data -v
+uv run python -m scripts.expand_reviews
+uv run python -m scripts.prepare_metadata
+uv run python -m scripts.build_dashboard
+uv run python -m unittest tests.test_analysis tests.test_expanded_data -v
 ```
 
-`expand_reviews.py` retains the original 1,000 records and adds 9,000 unseen records in official source order, applies the documented cleaning transformations, and validates all 10,000 rows. It preserves the original files and records source-line references and checksums in `dataset/Appliances_10000.provenance.json`. This is a convenience sample, not a representative random sample. Active paths are defined in `dashboard_data.py`.
+`scripts/expand_reviews.py` retains the original 1,000 records and adds 9,000 unseen records in official source order, applies the documented cleaning transformations, and validates all 10,000 rows. It preserves the original files and records source-line references and checksums in `dataset/Appliances_10000.provenance.json`. This is a convenience sample, not a representative random sample. Active paths are defined in `app/dashboard_data.py`.
 
-For the historical 1,000-review workflow, `prepare_reviews.py` executes every code cell in `dataset/Jamie Data Cleaning.ipynb` with the repository root as the working directory, without saving over the notebook. It verifies SHA-256 checksums of the notebook and raw source before and after execution. The notebook writes `output/Appliances_cleaned.jsonl` (1,000 reviews) and `output/Appliances_cleaned_50_examples.jsonl` (50 QA rows). Subsequent dashboard builds can skip preparation when those validated files are present. The raw source is `dataset/Appliances_sample.jsonl`.
+For the historical 1,000-review workflow, `scripts/prepare_reviews.py` executes every code cell in `notebooks/Jamie Data Cleaning.ipynb` with the repository root as the working directory, without saving over the notebook. It verifies SHA-256 checksums of the notebook and raw source before and after execution. The notebook writes `output/Appliances_cleaned.jsonl` (1,000 reviews) and `output/Appliances_cleaned_50_examples.jsonl` (50 QA rows). Subsequent dashboard builds can skip preparation when those validated files are present. The raw source is `dataset/Appliances_sample.jsonl`.
 
 The first dependency installation needs network access. Opening the completed dashboard does not. Jupyter execution needs permission to open local kernel sockets.
 
@@ -33,14 +33,14 @@ uv sync --frozen
 uv run streamlit run streamlit_app.py --server.address localhost
 ```
 
-Streamlit is included in the locked project environment. Open the local URL printed by Streamlit (normally `http://localhost:8501`). The app renders the filters, cards, Plotly charts, ranking, metadata comparisons, and review evidence natively; it does not embed `dashboard.html`. The standalone `dashboard.html` remains available as the separate offline deliverable.
+Streamlit is included in the locked project environment. Open the local URL printed by Streamlit (normally `http://localhost:8501`). The app renders the filters, cards, Plotly charts, ranking, metadata comparisons, and review evidence natively; it does not embed `output/dashboard.html`. The standalone `output/dashboard.html` remains available as the separate offline deliverable.
 
-The app loads the validated project subset at `output/Appliances_metadata_10000.jsonl` by default. The sidebar's **Optional listing metadata** section can temporarily replace it with another listing JSONL file and its source/field-mapping JSON. Select both files to validate them and enable metadata coverage, concern assessments, titles, product types, and metadata-based priority. Invalid input displays an actionable error. Uploads apply only to the current Streamlit session and do not overwrite source files or the saved `dashboard.html`.
+The app loads the validated project subset at `output/Appliances_metadata_10000.jsonl` by default. The sidebar's **Optional listing metadata** section can temporarily replace it with another listing JSONL file and its source/field-mapping JSON. Select both files to validate them and enable metadata coverage, concern assessments, titles, product types, and metadata-based priority. Invalid input displays an actionable error. Uploads apply only to the current Streamlit session and do not overwrite source files or the saved `output/dashboard.html`.
 
 Recreate the project subset without storing the 285 MB upstream source:
 
 ```sh
-uv run python prepare_metadata.py
+uv run python -m scripts.prepare_metadata
 ```
 
 The script streams McAuley Lab's official Appliances metadata and retains only parent ASINs represented by the bundled review sample.
@@ -50,7 +50,7 @@ The script streams McAuley Lab's official Appliances metadata and retains only p
 The supplied sample has no listing metadata. Do not fetch or infer it from reviews. To use separately documented metadata:
 
 ```sh
-uv run python build_dashboard.py --metadata /explicit/local/path/listings.jsonl
+uv run python -m scripts.build_dashboard --metadata /explicit/local/path/listings.jsonl
 ```
 
 The metadata must be JSONL, with unique parent records and an adjacent mapping/provenance file, e.g. `listings.jsonl.mapping.json`:
@@ -77,7 +77,7 @@ Use source field names in the mapping. Set a mapping to null if that field is ab
 See `verification/RESULTS.md` for actual results and limits. To run browser checks on a machine with Google Chrome installed:
 
 ```sh
-uv run python verify_browser.py
+uv run python -m scripts.verify_browser
 ```
 
 The optional browser test uses Chrome with networking disabled and writes screenshots and its result report under `verification/`. It was **not run successfully in this session** because browser launch permission was declined. Real metadata-enabled analysis is also unvalidated pending a separately supplied metadata file; temporary test fixtures do not establish actual listing quality or validate real metadata inputs.

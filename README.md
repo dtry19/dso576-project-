@@ -2,6 +2,20 @@
 
 An interactive Streamlit dashboard that helps an Amazon Appliances category manager identify product listings that need information review and determine which product attributes should be clarified or standardized.
 
+## Find your way around
+
+- **Use the dashboard:** [Live app](https://dso576-amazon-project.streamlit.app/) · [Run locally](#run-the-streamlit-dashboard-locally)
+- **Main dashboard script:** [new_dashboard.py](new_dashboard.py) — kept at the root for deployment.
+- **Shared dashboard code:** [app/](app/) — analysis, navigation, review display, comparison, and the investigation queue.
+- **Project documentation:** [docs/](docs/README.md) — specifications, write-ups, and [audits](docs/README.md#audits).
+- **Data preparation and HTML builds:** [scripts/](scripts/README.md)
+- **Automated checks:** [tests/](tests/README.md)
+- **Original notebooks:** [notebooks/](notebooks/README.md)
+- **Data:** [dataset/](dataset/) for source records; [output/](output/) for prepared inputs and the [offline dashboard](output/dashboard.html).
+- **Verification evidence:** [verification/](verification/)
+
+`streamlit_app.py` is retained at the root as the older entry point. Use `new_dashboard.py` for the current tab order and connected workflow. Raw and prepared data stay in their existing locations.
+
 ## Live app
 
 - **Dashboard:** https://dso576-amazon-project.streamlit.app/
@@ -67,7 +81,7 @@ To stop the app, press `Ctrl+C` in the terminal.
 To check the comparison feature and its integration:
 
 ```bash
-uv run python -m unittest test_product_comparison test_listing_ui test_review_cards -v
+uv run python -m unittest tests.test_product_comparison tests.test_listing_ui tests.test_review_cards -v
 ```
 
 ## Connected dashboard workflow
@@ -76,11 +90,11 @@ The dashboard entry point, `new_dashboard.py`, orders the main tabs as Overview 
 
 Product Review ends with **Save for investigation**, **Open Investigation Queue**, and **Compare this product**. Comparison starts with that product and concern under the existing filters; its return button keeps the review selection. A saved queue item has **Resume product review**, which restores its saved product, concern, and valid sidebar filters. Unavailable saved filter values reset with an explanation. Saving a changed context preserves the queue item's notes and review status. Queue data remains session-local; download a backup before closing.
 
-Run the workflow checks with `uv run python -m unittest test_dashboard_navigation test_investigation_queue test_product_comparison test_listing_ui test_review_cards -q`.
+Run the workflow checks with `uv run python -m unittest tests.test_dashboard_navigation tests.test_investigation_queue tests.test_product_comparison tests.test_listing_ui tests.test_review_cards -q`.
 
 ## Data scope
 
-The local app now uses a 10,000-review working subset (not yet deployed). It extends the original 1,000-review sample with 9,000 additional records from the official source. The original files are preserved. This is a deterministic convenience sample, not a random sample.
+The dashboard uses a 10,000-review working subset. It extends the original 1,000-review sample with 9,000 additional records from the official source. The original files are preserved. This is a deterministic convenience sample, not a random sample.
 
 Current dashboard sample from the Amazon Reviews 2023 Appliances category:
 
@@ -107,13 +121,13 @@ Important bundled project files include:
 To reproduce the expanded inputs (requires network access):
 
 ```bash
-uv run python expand_reviews.py
-uv run python prepare_metadata.py
-uv run python build_dashboard.py
-uv run python -m unittest test_analysis test_expanded_data -v
+uv run python -m scripts.expand_reviews
+uv run python -m scripts.prepare_metadata
+uv run python -m scripts.build_dashboard
+uv run python -m unittest tests.test_analysis tests.test_expanded_data -v
 ```
 
-`expand_reviews.py` applies the original notebook's text and UTC timestamp transformations to the expanded sample, then reconciles every cleaned row against its raw source before activating the files. `prepare_reviews.py` remains the original 1,000-review notebook workflow. Both Streamlit entry points and the HTML builder use the expanded paths in `dashboard_data.py`.
+`scripts/expand_reviews.py` applies the original notebook's text and UTC timestamp transformations to the expanded sample, then reconciles every cleaned row against its raw source before activating the files. `scripts/prepare_reviews.py` remains the original 1,000-review notebook workflow. Both Streamlit entry points and the HTML builder use the expanded paths in `app/dashboard_data.py`.
 
 ## Why we included safety data
 

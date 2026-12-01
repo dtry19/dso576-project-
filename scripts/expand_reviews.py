@@ -15,8 +15,8 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 
-from appliance_analysis import clean_text, load_reviews
-from dashboard_data import ROOT, RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS
+from app.appliance_analysis import clean_text, load_reviews
+from app.dashboard_data import ROOT, RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS
 
 SOURCE_URL = ('https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/'
               'resolve/main/raw/review_categories/Appliances.jsonl')

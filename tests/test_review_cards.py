@@ -4,8 +4,8 @@ import re
 import unittest
 from pathlib import Path
 
-from appliance_analysis import clean_text
-from review_cards import reader_paragraphs, review_content, review_excerpt, review_markup, sort_reviews
+from app.appliance_analysis import clean_text
+from app.review_cards import reader_paragraphs, review_content, review_excerpt, review_markup, sort_reviews
 
 
 class ReviewCardTests(unittest.TestCase):
@@ -28,7 +28,7 @@ class ReviewCardTests(unittest.TestCase):
                          'Keep [brackets] and [[ordinary text]] intact.')
 
     def test_bundled_reference_markers_do_not_leak_into_readable_text(self):
-        source = Path(__file__).parent / 'dataset/Appliances_10000.jsonl'
+        source = Path(__file__).resolve().parents[1] / 'dataset/Appliances_10000.jsonl'
         count = 0
         for line in source.read_text().splitlines():
             raw = json.loads(line)['text']
@@ -44,8 +44,8 @@ class ReviewCardTests(unittest.TestCase):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_string('''
 import json
-from dashboard_data import CLEAN_REVIEWS, RAW_REVIEWS
-from review_cards_ui import render_review_cards
+from app.dashboard_data import CLEAN_REVIEWS, RAW_REVIEWS
+from app.review_cards_ui import render_review_cards
 row = next(json.loads(line) for line in CLEAN_REVIEWS.read_text().splitlines()
            if '5a3f6b4ad2e4e41e8ae786900d579a60' in line)
 render_review_cards([row], {}, None, ['test'], RAW_REVIEWS)
@@ -66,8 +66,8 @@ render_review_cards([row], {}, None, ['test'], RAW_REVIEWS)
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_string('''
 import json
-from dashboard_data import CLEAN_REVIEWS, RAW_REVIEWS
-from review_cards_ui import render_review_cards
+from app.dashboard_data import CLEAN_REVIEWS, RAW_REVIEWS
+from app.review_cards_ui import render_review_cards
 records = [json.loads(line) for line in CLEAN_REVIEWS.read_text().splitlines()]
 video = next(row for row in records if '5a3f6b4ad2e4e41e8ae786900d579a60' in row['text'])
 plain = next(row for row in records if '[[' not in row['text'])
@@ -95,7 +95,7 @@ render_review_cards([video, plain], {}, None, ['test'], RAW_REVIEWS)
         self.assertEqual(review_excerpt(''), 'No written review text.')
 
     def test_reader_preserves_all_source_words_and_adds_reading_breaks(self):
-        source = Path(__file__).parent / 'dataset/Appliances_10000.jsonl'
+        source = Path(__file__).resolve().parents[1] / 'dataset/Appliances_10000.jsonl'
         record = next(json.loads(line) for line in source.read_text().splitlines()
                       if json.loads(line)['title'] == 'Aluminum Foil to the Rescue!')
         blocks = reader_paragraphs(record['text'])

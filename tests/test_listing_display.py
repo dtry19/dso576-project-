@@ -4,12 +4,12 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-from listing_display import listing_html
+from app.listing_display import listing_html
 
 
 class ListingDisplayTests(unittest.TestCase):
     def test_source_features_remain_separate_and_complete(self):
-        source = Path(__file__).parent / 'output/Appliances_metadata_10000.jsonl'
+        source = Path(__file__).resolve().parents[1] / 'output/Appliances_metadata_10000.jsonl'
         record = next(json.loads(line) for line in source.read_text().splitlines()
                       if json.loads(line)['parent_asin'] == 'B00GPXASXK')
         rendered = listing_html(record['features'], r'\bmodel')

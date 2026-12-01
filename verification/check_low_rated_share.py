@@ -7,7 +7,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from appliance_analysis import load_reviews, summarize_scope, tag_concerns
+from app.appliance_analysis import load_reviews, summarize_scope, tag_concerns
 
 
 def main():

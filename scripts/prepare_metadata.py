@@ -12,10 +12,10 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-from dashboard_data import RAW_REVIEWS as REVIEWS, DEFAULT_METADATA as OUTPUT
+from app.dashboard_data import RAW_REVIEWS as REVIEWS, DEFAULT_METADATA as OUTPUT
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SOURCE_URL = (
     "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/"
     "resolve/main/raw/meta_categories/meta_Appliances.jsonl"

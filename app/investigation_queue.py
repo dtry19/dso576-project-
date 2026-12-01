@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 import pandas as pd
 import streamlit as st
 
-from appliance_analysis import CONCERNS, get_listing_evidence
+from app.appliance_analysis import CONCERNS, get_listing_evidence
 
 QUEUE_KEY = 'investigation_queue_records'
 STATUSES = ('To review', 'Investigating', 'Reviewed')

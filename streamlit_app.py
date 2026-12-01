@@ -10,10 +10,10 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from listing_display import listing_html
-from dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
+from app.listing_display import listing_html
+from app.dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
 
-from appliance_analysis import (
+from app.appliance_analysis import (
     CONCERNS,
     assess_metadata,
     get_listing_evidence,

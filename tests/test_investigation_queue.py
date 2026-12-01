@@ -6,7 +6,7 @@ import unittest
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
-from investigation_queue import (
+from app.investigation_queue import (
     QUEUE_KEY, export_queue, merge_queue, parse_queue, queue_table, save_record, csv_bytes,
 )
 
@@ -77,7 +77,7 @@ class QueueDataTests(unittest.TestCase):
 HARNESS = '''
 import pandas as pd
 import streamlit as st
-from investigation_queue import render_save_button, render_investigation_queue, reset_queue_view
+from app.investigation_queue import render_save_button, render_investigation_queue, reset_queue_view
 rows = pd.DataFrame([
  {'parent_asin':'A','asin':'A1','rating':1,'original_row_number':1,'title':'Stopped working','text':'It broke after a month.','timestamp':'2023-01-01T00:00:00','helpful_vote':2,'verified_purchase':True},
  {'parent_asin':'A','asin':'A1','rating':5,'original_row_number':2,'title':'Works well','text':'Works well.','timestamp':'2023-01-02T00:00:00','helpful_vote':0,'verified_purchase':True},
