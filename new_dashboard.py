@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import hashlib
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,6 +16,10 @@ from listing_display import listing_html
 from review_cards_ui import render_review_cards
 from product_comparison import COMPARISON_STATE_KEYS, render_comparison
 from dashboard_data import RAW_REVIEWS, CLEAN_REVIEWS, QA_REVIEWS, DEFAULT_METADATA
+from dashboard_navigation import (
+    TAB_KEY, TAB_ORDER, go_to_tab, review_product, compare_product, open_queue,
+    resume_investigation, apply_saved_context,
+)
 
 from appliance_analysis import (
     CONCERNS,
@@ -242,6 +247,12 @@ def clear_concern() -> None:
     st.session_state["concern"] = "All concerns"
 
 
+def select_chart_concern() -> None:
+    points = st.session_state.get("concern_chart", {}).get("selection", {}).get("points", [])
+    if points and points[0].get("y") in {item["label"] for item in CONCERNS}:
+        st.session_state["concern"] = points[0]["y"]
+
+
 def filtered_reviews(reviews: pd.DataFrame, rating: str, year: str, verified: str, product_type: str, metadata) -> pd.DataFrame:
     scope = reviews
     if rating == "1–2 stars":
@@ -279,6 +290,7 @@ with st.sidebar:
             "cpsc_term", "cpsc_hazard",
             "review_sort", "review_cards_scope", "review_cards_page",
             *COMPARISON_STATE_KEYS,
+            TAB_KEY, "overview_product", "workflow_chart_selection", "workflow_restore", "workflow_notice",
         ):
             st.session_state.pop(key, None)
         reset_queue_view()
@@ -293,13 +305,19 @@ with st.sidebar:
     if metadata:
         st.success(f"Listing information loaded for {len(metadata['records']):,} products")
     st.markdown("### Global filters")
-    rating_filter = st.selectbox("Rating", ["All ratings", "1–2 stars", "1 star", "2 stars", "3 stars", "4 stars", "5 stars"], key="rating")
+    rating_options = ["All ratings", "1–2 stars", "1 star", "2 stars", "3 stars", "4 stars", "5 stars"]
     year_options = ["All years"] + [str(year) for year in sorted(reviews.date.dt.year.unique(), reverse=True)]
+    verified_options = ["All purchases", "Verified only", "Not verified"]
+    types = sorted({(row.get("product_type") or "Unknown / unavailable").strip() for row in metadata["records"]}) if metadata and metadata["available"].get("product_type") else []
+    apply_saved_context(st.session_state,
+                        {"rating": rating_options, "year": year_options, "verified": verified_options,
+                         "product_type": ["All product types", *types]},
+                        {item["id"]: item["label"] for item in CONCERNS})
+    rating_filter = st.selectbox("Rating", rating_options, key="rating")
     year_filter = st.selectbox("Review year", year_options, key="year")
-    verified_filter = st.selectbox("Verified purchase", ["All purchases", "Verified only", "Not verified"], key="verified")
+    verified_filter = st.selectbox("Verified purchase", verified_options, key="verified")
     product_type_filter = "All product types"
     if metadata and metadata["available"].get("product_type"):
-        types = sorted({(row.get("product_type") or "Unknown / unavailable").strip() for row in metadata["records"]})
         product_type_filter = st.selectbox("Product type", ["All product types", *types], key="product_type")
     st.divider()
     st.caption("Filters update all cards, charts, ranking, and evidence consistently.")
@@ -352,8 +370,13 @@ selected_rule = next(
 )
 parent_options = [row["parent_asin"] for row in ranking]
 
-overview_tab, product_tab, comparison_tab, queue_tab, safety_tab = st.tabs(
-    ["Overview", "Product Review", "Compare Products", "Investigation Queue", "Safety Context"]
+st.caption("Find priorities in Overview → inspect Product Review → follow up in Investigation Queue. Compare Products and Safety Context support your investigation.")
+notice = st.session_state.pop("workflow_notice", None)
+if notice:
+    st.info(notice)
+st.caption("Active filters: " + " · ".join([rating_filter, year_filter, verified_filter, product_type_filter]))
+overview_tab, product_tab, queue_tab, comparison_tab, safety_tab = st.tabs(
+    TAB_ORDER, key=TAB_KEY, on_change="rerun",
 )
 
 with overview_tab:
@@ -396,12 +419,7 @@ with overview_tab:
             font=dict(color=INK, size=12),
             showlegend=False,
         )
-        concern_event = st.plotly_chart(concern_fig, width="stretch", config={"displayModeBar": False}, key="concern_chart", on_select="rerun", selection_mode="points")
-        if concern_event.selection.points:
-            clicked_concern = concern_event.selection.points[0].get("y")
-            if clicked_concern in concern_labels.values() and st.session_state.get("concern") != clicked_concern:
-                st.session_state["concern"] = clicked_concern
-                st.rerun()
+        st.plotly_chart(concern_fig, width="stretch", config={"displayModeBar": False}, key="concern_chart", on_select=select_chart_concern, selection_mode="points")
 
         trend_concern = selected_concern or max(
             summary["concerns"], key=summary["concerns"].get
@@ -537,7 +555,7 @@ with overview_tab:
     with right:
         st.markdown('<div class="step"><span>3</span> Prioritize investigation</div>', unsafe_allow_html=True)
         st.subheader("Products to review")
-        st.markdown('<p class="section-note">Open Product Review for the evidence behind a row.</p>', unsafe_allow_html=True)
+        st.markdown('<p class="section-note">Select a row, then review that product. The selected concern and filters carry forward.</p>', unsafe_allow_html=True)
         ranking_rows = []
         for row in ranking:
             listing = metadata_lookup.get(row["parent_asin"], {})
@@ -551,7 +569,15 @@ with overview_tab:
                 "Topics to check": "N/A" if row["gap_count"] is None else ", ".join(row["attributes"]) or "None",
                 "Priority": friendly_priority(row["priority"]),
             })
-        st.dataframe(pd.DataFrame(ranking_rows), hide_index=True, width="stretch", height=520)
+        table_key = hashlib.sha256(repr((parent_options, selected_concern, rating_filter, year_filter, verified_filter, product_type_filter)).encode()).hexdigest()[:12]
+        ranking_event = st.dataframe(pd.DataFrame(ranking_rows), hide_index=True, width="stretch", height=520,
+                                     key=f"overview_ranking_{table_key}", on_select="rerun", selection_mode="single-row")
+        if parent_options:
+            row = ranking_event.selection.rows[0] if ranking_event.selection.rows else 0
+            parent_to_review = parent_options[row] if row < len(parent_options) else parent_options[0]
+            st.caption(("Selected: " if ranking_event.selection.rows else "Top-ranked product: ") + product_label(parent_to_review, metadata_lookup))
+            st.button("Review this product →", key="workflow_review_product", type="primary", width="stretch",
+                      on_click=review_product, args=(parent_to_review, selected_concern_label))
 
     trend_column, rating_column = st.columns([2.15, 1], gap="large")
     with trend_column:
@@ -575,11 +601,15 @@ with overview_tab:
 
 with product_tab:
     st.subheader("Product evidence review")
+    st.button("← Back to Overview", key="workflow_back_overview", on_click=go_to_tab, args=("Overview",))
     st.caption("Select by product name. The Parent ASIN remains visible as the stable group identifier for related variants.")
     if not parent_options:
         selected_parent = None
         st.info("No reviewed products are available under these filters.")
     else:
+        if st.session_state.get("parent") is not None and st.session_state["parent"] not in parent_options:
+            st.info("The previously selected product has no reviews under these filters. Showing an available product instead.")
+            st.session_state["parent"] = parent_options[0]
         controls1, controls2 = st.columns([1.6, 1])
         with controls1:
             selected_parent = st.selectbox("Product", parent_options, format_func=lambda parent: product_label(parent, metadata_lookup), key="parent")
@@ -589,11 +619,6 @@ with product_tab:
         selected_rule = next((item for item in CONCERNS if item["id"] == selected_concern), None)
 
     if selected_parent:
-        render_save_button(
-            selected_parent, metadata_lookup, selected_concern,
-            {"rating": rating_filter, "year": year_filter,
-             "verified_purchase": verified_filter, "product_type": product_type_filter},
-        )
         evidence = get_listing_evidence(selected_parent, linked_scope, tags, metadata, selected_concern)
         listing = evidence["listing"]
         title = display_title(listing.get("product_title")) if listing else None
@@ -702,7 +727,24 @@ with product_tab:
                 st.caption("The app looks for concern-related terms in features, description, and details. This is a screening check, not a quality judgment.")
                 st.dataframe(pd.DataFrame(status_rows), hide_index=True, width="stretch")
 
+        st.divider()
+        st.markdown("#### Continue your investigation")
+        save_side, compare_side = st.columns(2)
+        with save_side:
+            render_save_button(
+                selected_parent, metadata_lookup, selected_concern,
+                {"rating": rating_filter, "year": year_filter,
+                 "verified_purchase": verified_filter, "product_type": product_type_filter},
+                on_open_queue=open_queue,
+            )
+        with compare_side:
+            st.button("Compare this product", key="workflow_compare_product", width="stretch",
+                      on_click=compare_product, args=(selected_parent, selected_concern, evidence["total"]))
+            st.caption("Optional: bring this product into a comparison under the same filters.")
+
 with comparison_tab:
+    st.caption("Supporting view · comparison keeps the current sidebar filters.")
+    st.button("← Return to Product Review", key="workflow_comparison_back", on_click=go_to_tab, args=("Product Review",))
     render_comparison(
         scope, tags, metadata_lookup,
         active_filters=[rating_filter, year_filter, verified_filter, product_type_filter],
@@ -712,10 +754,13 @@ with comparison_tab:
 with queue_tab:
     render_investigation_queue(
         scope, tags, ranking, metadata_lookup, set(reviews.parent_asin),
+        on_resume=resume_investigation, on_review=lambda: go_to_tab("Product Review"),
     )
 
 
 with safety_tab:
+    st.caption("Reference view · category context is separate from product-specific review evidence.")
+    st.button("← Return to Product Review", key="workflow_safety_back", on_click=go_to_tab, args=("Product Review",))
     st.subheader("Appliance safety context")
     st.markdown(f'<div class="source-box"><b>Important:</b> CPSC records are category-level context only. They are not matched to Parent ASINs and do not mean a dashboard product was recalled. <a href="{CPSC_DATA_URL}">Search official CPSC recalls</a>.</div>', unsafe_allow_html=True)
     if not cpsc_context:

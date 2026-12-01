@@ -70,6 +70,14 @@ To check the comparison feature and its integration:
 uv run python -m unittest test_product_comparison test_listing_ui test_review_cards -v
 ```
 
+## Connected dashboard workflow
+
+The dashboard entry point, `new_dashboard.py`, orders the main tabs as Overview → Product Review → Investigation Queue → Compare Products → Safety Context. In Overview, select a product row and choose **Review this product**; without a row selection, the button opens the displayed top-ranked product. The selected concern and sidebar filters carry forward.
+
+Product Review ends with **Save for investigation**, **Open Investigation Queue**, and **Compare this product**. Comparison starts with that product and concern under the existing filters; its return button keeps the review selection. A saved queue item has **Resume product review**, which restores its saved product, concern, and valid sidebar filters. Unavailable saved filter values reset with an explanation. Saving a changed context preserves the queue item's notes and review status. Queue data remains session-local; download a backup before closing.
+
+Run the workflow checks with `uv run python -m unittest test_dashboard_navigation test_investigation_queue test_product_comparison test_listing_ui test_review_cards -q`.
+
 ## Data scope
 
 The local app now uses a 10,000-review working subset (not yet deployed). It extends the original 1,000-review sample with 9,000 additional records from the official source. The original files are preserved. This is a deterministic convenience sample, not a random sample.
