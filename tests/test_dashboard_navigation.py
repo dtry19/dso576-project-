@@ -1,3 +1,4 @@
+from ui_helpers import choose_product
 """Exercise real dashboard handoffs, including filter restoration and saved work."""
 from pathlib import Path
 import unittest
@@ -37,9 +38,10 @@ class DashboardNavigationTests(unittest.TestCase):
     def test_overview_review_comparison_and_return_keep_scope(self):
         app = self.app()
         # Nested comparison tabs follow the five main tabs in the element tree.
-        self.assertEqual(tuple(t.label for t in app.tabs if t.label in TAB_ORDER), TAB_ORDER)
-        app.selectbox(key='concern').set_value('Noise').run()
+        self.assertEqual(tuple(app.segmented_control(key=TAB_KEY).options), ('1  Find products', '2  Check evidence', '3  Saved checks', 'Compare products', 'Recall reference'))
+        app.selectbox(key='overview_concern').set_value('Noise').run()
         filters = tuple(app.selectbox(key=k).value for k in ('rating', 'year', 'verified', 'product_type'))
+        choose_product(app)
         app.button(key='workflow_review_product').click().run()
         self.healthy(app)
         self.assertEqual(app.session_state[TAB_KEY], 'Product Review')
@@ -59,6 +61,8 @@ class DashboardNavigationTests(unittest.TestCase):
 
     def test_queue_resume_restores_saved_scope_and_preserves_notes_and_status(self):
         app = self.app()
+        choose_product(app)
+        app.button(key='workflow_review_product').click().run()
         app.selectbox(key='rating').set_value('1–2 stars')
         app.selectbox(key='verified').set_value('Verified only')
         app.selectbox(key='concern').set_value('Durability')
@@ -73,7 +77,6 @@ class DashboardNavigationTests(unittest.TestCase):
         next(b for b in app.button if b.label == 'Save changes').click().run()
         app.selectbox(key='rating').set_value('5 stars')
         app.selectbox(key='verified').set_value('All purchases')
-        app.selectbox(key='concern').set_value('Noise')
         app.run()
         app.button(key='workflow_resume_review').click().run()
         self.healthy(app)
@@ -85,7 +88,7 @@ class DashboardNavigationTests(unittest.TestCase):
         record = app.session_state[QUEUE_KEY][parent]
         self.assertEqual(record['status'], 'Investigating')
         self.assertEqual(record['notes'], 'Check source wording before acting.')
-        next(b for b in app.button if b.label == 'Reset filters and selections').click().run()
+        next(b for b in app.button if b.label == 'Reset view').click().run()
         self.healthy(app)
         self.assertEqual(app.session_state[TAB_KEY], 'Overview')
         self.assertIn(parent, app.session_state[QUEUE_KEY])

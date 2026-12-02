@@ -15,7 +15,7 @@ COMPARISON_STATE_KEYS = (
     "comparison_review_order", "comparison_low_only",
 )
 
-COLORS = ["#146EB4", "#D4778A", "#B26A00"]
+COLORS = ["#232F3E", "#007185", "#FF9900"]
 
 
 def render_comparison(scope, tags, metadata_lookup, *, active_filters, raw_path):
@@ -38,13 +38,13 @@ def render_comparison(scope, tags, metadata_lookup, *, active_filters, raw_path)
         with st.expander("More options"):
             minimum = st.selectbox("Minimum reviews per product", [1, 2, 3, 5],
                                    key="comparison_minimum",
-                                   help="Only include products with this many reviews under the sidebar filters.")
-            st.caption("All comparisons use the current sidebar filters. Products may be different types.")
+                                   help="Only include products with this many reviews under the review filters.")
+            st.caption("All comparisons use the current review filters. Products may be different types.")
         volumes = scope.parent_asin.value_counts()
         options = volumes[volumes.ge(minimum)].index.tolist()
         if len(options) < 2:
             st.session_state["comparison_products"] = []
-            st.info("At least two products are needed. Lower the minimum reviews in More options or broaden the sidebar filters.")
+            st.info("At least two products are needed. Lower the minimum reviews in More options or broaden the review filters.")
             return
 
         previous = st.session_state.get("comparison_products", [])
@@ -73,7 +73,7 @@ def render_comparison(scope, tags, metadata_lookup, *, active_filters, raw_path)
         st.caption("Current view: " + " · ".join(active_filters))
         product_types = {metadata_lookup.get(p, {}).get("product_type") for p in selected} - {None, ""}
         if len(product_types) > 1:
-            st.caption("These products have different product types. Use the sidebar Product type filter to narrow the comparison.")
+            st.caption("These products have different product types. Use the Product category filter to narrow the comparison.")
         groups = {p: scope[scope.parent_asin.eq(p)] for p in selected}
 
         st.markdown("#### 2. Compare the numbers")
