@@ -78,6 +78,22 @@ class MetadataHealthTests(unittest.TestCase):
                 self.assertFalse(app.exception, [e.message for e in app.exception])
                 self.assertEqual(app.selectbox(key='product_type').label, 'Source category')
                 self.assertTrue(any('11 listing records have no features' in w.value for w in app.warning))
+                if entry == 'new_dashboard.py':
+                    # The overall warning belongs in the source disclosure, not the work area.
+                    self.assertEqual([w.value for w in app.warning],
+                                     [w.value for w in app.get('popover')[0].get('warning')])
+
+    def test_empty_product_retains_a_prominent_warning_in_evidence_view(self):
+        from app.dashboard_data import DEFAULT_METADATA
+        records = load_metadata(DEFAULT_METADATA)['records']
+        parent = next(r['parent_asin'] for r in records if len(metadata_missing_fields(r)) == 3)
+        app = AppTest.from_file(str(ROOT / 'new_dashboard.py'), default_timeout=60)
+        app.session_state['dashboard_view'] = 'Product Review'
+        app.session_state['parent'] = parent
+        app.run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        self.assertTrue(any('This product has no features, description, or details' in w.value
+                            for w in app.warning))
 
     def test_bad_default_metadata_shows_error_instead_of_crashing(self):
         for entry in ('new_dashboard.py', 'streamlit_app.py'):

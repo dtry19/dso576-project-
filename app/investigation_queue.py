@@ -150,7 +150,7 @@ def render_save_button(parent, metadata_lookup, concern, filters, *, on_open_que
     queue = st.session_state.setdefault(QUEUE_KEY, {})
     saved = parent in queue
     changed = saved and (queue[parent]['concern'] != concern or queue[parent]['filters'] != filters)
-    label = 'Update saved context' if changed else 'Saved in queue' if saved else 'Save for investigation'
+    label = 'Update saved context' if changed else 'Saved for follow-up' if saved else 'Save for follow-up'
     if st.button(label, key='iq_add_current', disabled=saved and not changed, type='primary'):
         title = metadata_lookup.get(parent, {}).get('product_title')
         try:
@@ -160,9 +160,9 @@ def render_save_button(parent, metadata_lookup, concern, filters, *, on_open_que
         else:
             st.session_state['iq_notice'] = 'Product added to your queue.'
             st.rerun()
-    st.caption('Open Investigation Queue to track your next action.' if saved else 'Keep this product for follow-up without changing its priority.')
+    st.caption('Open Saved checks to track your next action.' if saved else 'Keep this product for follow-up without changing its priority.')
     if saved and on_open_queue:
-        st.button('Open Investigation Queue →', key='workflow_open_queue',
+        st.button('Open saved checks', key='workflow_open_queue',
                   on_click=on_open_queue, args=(parent,))
 
 
@@ -174,7 +174,7 @@ def render_investigation_queue(scope, tags, ranking, metadata_lookup, all_parent
         st.session_state['iq_selected'] = saved_parent
     heading, download = st.columns([3, 1])
     with heading:
-        st.subheader('Your investigation queue')
+        st.subheader('Saved checks')
         st.write('Choose a saved product, note what to check, and update your progress.')
     with download:
         if queue:
@@ -187,9 +187,9 @@ def render_investigation_queue(scope, tags, ranking, metadata_lookup, all_parent
         st.success(notice)
 
     if not queue:
-        st.info('Your queue is empty. Open Product Review, choose a product, and click “Save for investigation.”')
+        st.info('No saved checks yet. Open Check evidence, choose a product, and click “Save for follow-up.”')
         if on_review:
-            st.button('Go to Product Review →', key='workflow_queue_start', on_click=on_review)
+            st.button('Choose a product', key='workflow_queue_start', on_click=on_review)
     else:
         counts = {status: sum(r['status'] == status for r in queue.values()) for status in STATUSES}
         st.caption(f"{len(queue)} saved · {counts['To review']} to review · {counts['Investigating']} investigating · {counts['Reviewed']} reviewed")
@@ -215,13 +215,13 @@ def render_investigation_queue(scope, tags, ranking, metadata_lookup, all_parent
             current = table[table['Parent ASIN'].eq(parent)].iloc[0]
             count = int(current['Reviews in current view'])
             low = int(current['Low-rated in current view'])
-            st.caption(f"Parent ASIN {parent} · {count} reviews · {low} low-rated (1–2 stars) under the sidebar filters")
+            st.caption(f"Parent ASIN {parent} · {count} reviews · {low} low-rated (1–2 stars) under the review filters")
             if not count:
-                st.info('This product has no reviews under the current sidebar filters. It is still saved; broaden the filters to see evidence.')
+                st.info('This product has no reviews under the current review filters. It is still saved; broaden the filters to see evidence.')
             if on_resume:
-                st.button('Resume product review →', key='workflow_resume_review',
+                st.button('Reopen saved evidence', key='workflow_resume_review',
                           on_click=on_resume, args=(record,))
-                st.caption('Restores this product’s saved concern and sidebar filters. Unsaved form edits are not carried over.')
+                st.caption('Restores this product’s saved concern and review filters. Unsaved form edits are not carried over.')
 
             with st.form(f'iq_form_{parent}_{record["updated_at"]}'):
                 status = st.radio('Review status', STATUSES, index=STATUSES.index(record['status']),
@@ -253,16 +253,16 @@ def render_investigation_queue(scope, tags, ranking, metadata_lookup, all_parent
                             st.text(text[:650] + ('…' if len(text) > 650 else ''))
                             st.caption(f'{review["timestamp"].split("T")[0]} · Item {review["asin"]} · Source row {review["original_row_number"]}')
                     if len(support) > 3:
-                        st.caption(f'Showing 3 of {len(support)} supporting reviews. Product Review has the full review reader.')
+                        st.caption(f'Showing 3 of {len(support)} supporting reviews. Check evidence has the full review reader.')
                 else:
-                    st.caption('No review evidence is available under the current sidebar filters.')
+                    st.caption('No review evidence is available under the current review filters.')
                 st.caption('Saved filters: ' + ' · '.join(f'{k.replace("_", " ")}: {v}' for k, v in record['filters'].items()))
                 updated = datetime.fromisoformat(record['updated_at']).astimezone(timezone.utc)
                 st.caption(f'Last saved {updated:%b %d, %Y at %H:%M UTC}. Evidence above follows the current filters, not this saved context.')
 
         with st.expander(f'View saved products ({len(queue)})'):
             st.dataframe(table.drop(columns=['Parent ASIN']), hide_index=True, width='stretch')
-            st.caption('This list includes every saved item. Counts and calculated priorities follow the sidebar filters.')
+            st.caption('This list includes every saved item. Counts and calculated priorities follow the review filters.')
             st.download_button('Download spreadsheet (CSV)', csv_bytes(table), 'investigation-queue.csv',
                                'text/csv', key='iq_export_csv')
 

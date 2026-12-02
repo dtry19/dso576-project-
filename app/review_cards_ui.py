@@ -141,10 +141,10 @@ def render_review_cards(rows, tags, selected_rule, scope, raw_path):
                           'No screened concern matched this review. Select a concern above to compare manually.')
     previous, indicator, following = st.columns([1, 1, 1])
     with previous:
-        st.button('← Previous', key='reviews_previous', on_click=move_review_page, args=(-1,),
+        st.button('Previous', icon=':material/chevron_left:', key='reviews_previous', on_click=move_review_page, args=(-1,),
                   disabled=page == 0, width='stretch')
     with indicator:
         st.caption(f'Page {page+1} of {pages}')
     with following:
-        st.button('Next →', key='reviews_next', on_click=move_review_page, args=(1,),
+        st.button('Next', icon=':material/chevron_right:', key='reviews_next', on_click=move_review_page, args=(1,),
                   disabled=page == pages-1, width='stretch')

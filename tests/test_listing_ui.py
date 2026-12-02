@@ -1,3 +1,4 @@
+from ui_helpers import choose_product
 """Exercise listing evidence with Streamlit magic enabled, as in the real app."""
 import unittest
 from pathlib import Path
@@ -21,6 +22,9 @@ class ListingUITests(unittest.TestCase):
                 app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / entry_point),
                                         default_timeout=40).run()
                 self.assertFalse(app.exception)
+                if entry_point == 'new_dashboard.py':
+                    choose_product(app)
+                    app.button(key='workflow_review_product').click().run()
                 for parent in (populated, empty_description):
                     with self.subTest(parent=parent):
                         app.selectbox(key='parent').set_value(parent)

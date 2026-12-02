@@ -110,7 +110,7 @@ class QueueAppTests(unittest.TestCase):
 
     def test_empty_queue_add_duplicate_update_status_and_notes(self):
         app = self.app()
-        self.assertTrue(any('queue is empty' in x.value for x in app.info))
+        self.assertTrue(any('No saved checks yet' in x.value for x in app.info))
         app.button(key='iq_add_current').click().run()
         self.assertFalse(app.exception)
         self.assertEqual(len(app.session_state[QUEUE_KEY]), 1)
