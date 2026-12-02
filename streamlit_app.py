@@ -19,6 +19,8 @@ from app.appliance_analysis import (
     get_listing_evidence,
     join_reviews_metadata,
     load_metadata,
+    metadata_category_label,
+    metadata_missing_fields,
     load_reviews,
     rank_listings,
     summarize_scope,
@@ -106,9 +108,14 @@ def build_concern_tags(reviews: pd.DataFrame) -> dict:
 
 def upload_metadata(records, mapping):
     if records is None and mapping is None:
-        if DEFAULT_METADATA.is_file() and DEFAULT_METADATA.with_suffix(DEFAULT_METADATA.suffix + ".mapping.json").is_file():
+        sidecar = DEFAULT_METADATA.with_suffix(DEFAULT_METADATA.suffix + ".mapping.json")
+        if not DEFAULT_METADATA.exists() and not sidecar.exists():
+            return None
+        try:
             return load_metadata(DEFAULT_METADATA)
-        return None
+        except (ValueError, OSError, KeyError) as error:
+            st.sidebar.error(f"Default listing information could not be loaded: {error}")
+            return None
     if records is None or mapping is None:
         st.sidebar.warning("Select both the listing-information file and its field-mapping file.")
         return None
@@ -217,6 +224,11 @@ with st.sidebar:
     assessments = assess_metadata(metadata)
     if metadata:
         st.success(f"Listing information loaded for {len(metadata['records']):,} products")
+        no_text = sum(len(metadata_missing_fields(row)) == 3 for row in metadata['records'])
+        if no_text:
+            st.warning(f"{no_text:,} listing records have no features, description, or details. Their listing gaps cannot be assessed.")
+        st.caption("Matching a listing record does not guarantee complete fields. Empty source content remains unavailable.")
+
     st.markdown("### Global filters")
     rating_filter = st.selectbox("Rating", ["All ratings", "1–2 stars", "1 star", "2 stars", "3 stars", "4 stars", "5 stars"], key="rating")
     year_options = ["All years"] + [str(year) for year in sorted(reviews.date.dt.year.unique(), reverse=True)]
@@ -225,7 +237,7 @@ with st.sidebar:
     product_type_filter = "All product types"
     if metadata and metadata["available"].get("product_type"):
         types = sorted({(row.get("product_type") or "Unknown / unavailable").strip() for row in metadata["records"]})
-        product_type_filter = st.selectbox("Product type", ["All product types", *types], key="product_type")
+        product_type_filter = st.selectbox(metadata_category_label(metadata), ["All product types", *types], key="product_type", help="Source category is the broad Amazon department supplied with the listing, not an inferred appliance type.")
     st.divider()
     st.caption("Filters update all cards, charts, ranking, and evidence consistently.")
 
@@ -370,17 +382,19 @@ with right:
             "Product title": listing.get("product_title") or "—",
             "Reviews": row["total"],
             "Low-rated": row["low"],
-            "Supporting reviews": "N/A" if row["gap_count"] is None else row["gap_count"],
+            "Supporting reviews": row["gap_count"],
             "Topics to check": "N/A" if row["gap_count"] is None else ", ".join(row["attributes"]) or "None",
             "Priority": friendly_priority(row["priority"]),
         })
-    st.dataframe(pd.DataFrame(ranking_rows), hide_index=True, width="stretch", height=390)
+    st.dataframe(pd.DataFrame(ranking_rows).convert_dtypes(), hide_index=True, width="stretch", height=390)
 
 st.divider()
 st.markdown('<div class="step"><span>↳</span> Selected-product evidence</div>', unsafe_allow_html=True)
 if selected_parent:
     evidence = get_listing_evidence(selected_parent, linked_scope, tags, metadata, selected_concern)
     listing = evidence["listing"]
+    if listing and (missing_fields := metadata_missing_fields(listing)):
+        st.info("Source content unavailable for this product: " + ", ".join(missing_fields) + ". The assessment only uses the supplied text.")
     title = listing.get("product_title") if listing else None
     st.subheader(title or selected_parent)
     st.caption(f"Parent ASIN: {selected_parent}" + (f" · {listing.get('product_type')}" if listing and listing.get("product_type") else ""))

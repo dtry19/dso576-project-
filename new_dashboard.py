@@ -27,6 +27,8 @@ from app.appliance_analysis import (
     get_listing_evidence,
     join_reviews_metadata,
     load_metadata,
+    metadata_category_label,
+    metadata_missing_fields,
     load_reviews,
     rank_listings,
     summarize_scope,
@@ -137,9 +139,14 @@ def build_concern_tags(reviews: pd.DataFrame) -> dict:
 
 def upload_metadata(records, mapping):
     if records is None and mapping is None:
-        if DEFAULT_METADATA.is_file() and DEFAULT_METADATA.with_suffix(DEFAULT_METADATA.suffix + ".mapping.json").is_file():
+        sidecar = DEFAULT_METADATA.with_suffix(DEFAULT_METADATA.suffix + ".mapping.json")
+        if not DEFAULT_METADATA.exists() and not sidecar.exists():
+            return None
+        try:
             return load_metadata(DEFAULT_METADATA)
-        return None
+        except (ValueError, OSError, KeyError) as error:
+            st.sidebar.error(f"Default listing information could not be loaded: {error}")
+            return None
     if records is None or mapping is None:
         st.sidebar.warning("Select both the listing-information file and its field-mapping file.")
         return None
@@ -304,6 +311,11 @@ with st.sidebar:
     assessments = assess_metadata(metadata)
     if metadata:
         st.success(f"Listing information loaded for {len(metadata['records']):,} products")
+        no_text = sum(len(metadata_missing_fields(row)) == 3 for row in metadata['records'])
+        if no_text:
+            st.warning(f"{no_text:,} listing records have no features, description, or details. Their listing gaps cannot be assessed.")
+        st.caption("Matching a listing record does not guarantee complete fields. Empty source content remains unavailable.")
+
     st.markdown("### Global filters")
     rating_options = ["All ratings", "1–2 stars", "1 star", "2 stars", "3 stars", "4 stars", "5 stars"]
     year_options = ["All years"] + [str(year) for year in sorted(reviews.date.dt.year.unique(), reverse=True)]
@@ -318,7 +330,7 @@ with st.sidebar:
     verified_filter = st.selectbox("Verified purchase", verified_options, key="verified")
     product_type_filter = "All product types"
     if metadata and metadata["available"].get("product_type"):
-        product_type_filter = st.selectbox("Product type", ["All product types", *types], key="product_type")
+        product_type_filter = st.selectbox(metadata_category_label(metadata), ["All product types", *types], key="product_type", help="Source category is the broad Amazon department supplied with the listing, not an inferred appliance type.")
     st.divider()
     st.caption("Filters update all cards, charts, ranking, and evidence consistently.")
     with st.expander("About the data"):
@@ -543,7 +555,7 @@ with overview_tab:
             with st.expander("Data quality details"):
                 st.write(f"**Listings with information:** {summary['matched']:,} of {summary['parents']:,} reviewed products")
                 st.dataframe(pd.DataFrame(coverage_rows), hide_index=True, width="stretch")
-                st.caption("A populated field means text exists; it does not guarantee that the text is clear or accurate.")
+                st.caption(f"Field coverage uses {summary['matched']:,} matched products as its denominator. A populated field means text exists; it does not guarantee clarity or accuracy. Empty source fields have not been filled or inferred.")
             shown_concerns = [selected_rule] if selected_rule else CONCERNS
             comparison = pd.DataFrame([{
                 "Customer concern": item["label"],
@@ -565,12 +577,12 @@ with overview_tab:
                 "Parent product ID": row["parent_asin"],
                 "Reviews": row["total"], "Evidence": strength,
                 "Low-rated": row["low"],
-                "Supporting reviews": "N/A" if row["gap_count"] is None else row["gap_count"],
+                "Supporting reviews": row["gap_count"],
                 "Topics to check": "N/A" if row["gap_count"] is None else ", ".join(row["attributes"]) or "None",
                 "Priority": friendly_priority(row["priority"]),
             })
         table_key = hashlib.sha256(repr((parent_options, selected_concern, rating_filter, year_filter, verified_filter, product_type_filter)).encode()).hexdigest()[:12]
-        ranking_event = st.dataframe(pd.DataFrame(ranking_rows), hide_index=True, width="stretch", height=520,
+        ranking_event = st.dataframe(pd.DataFrame(ranking_rows).convert_dtypes(), hide_index=True, width="stretch", height=520,
                                      key=f"overview_ranking_{table_key}", on_select="rerun", selection_mode="single-row")
         if parent_options:
             row = ranking_event.selection.rows[0] if ranking_event.selection.rows else 0
@@ -621,6 +633,8 @@ with product_tab:
     if selected_parent:
         evidence = get_listing_evidence(selected_parent, linked_scope, tags, metadata, selected_concern)
         listing = evidence["listing"]
+        if listing and (missing_fields := metadata_missing_fields(listing)):
+            st.info("Source content unavailable for this product: " + ", ".join(missing_fields) + ". The assessment only uses the supplied text.")
         title = display_title(listing.get("product_title")) if listing else None
         brand = product_brand(listing)
         product_type = listing.get("product_type") if listing else None

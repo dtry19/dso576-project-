@@ -147,10 +147,19 @@ def load_metadata(path):
         _error(mapping_path, 1, 'source', 'document the metadata source')
     if 'extraction_date' not in mapping:
         _error(mapping_path, 1, 'extraction_date', 'supply date or null if unknown')
+    captured = mapping['extraction_date']
+    if captured is not None:
+        try:
+            if not isinstance(captured, str) or datetime.strptime(captured, '%Y-%m-%d').strftime('%Y-%m-%d') != captured:
+                raise ValueError
+        except (TypeError, ValueError):
+            _error(mapping_path, 1, 'extraction_date', 'expected YYYY-MM-DD or null if unknown')
     fields = mapping.get('fields', {})
     normalized = ['parent_asin', 'product_title', 'product_type', 'features', 'description', 'details']
     if not isinstance(fields, dict):
         _error(mapping_path, 1, 'fields', 'expected field mapping object')
+    if set(fields) != set(normalized):
+        _error(mapping_path, 1, 'fields', 'expected exactly: ' + ', '.join(normalized))
     for field in normalized:
         if field not in fields or (fields[field] is not None and (not isinstance(fields[field], str) or not fields[field])):
             _error(mapping_path, 1, field, 'map to a source key or null for unavailable')
@@ -171,7 +180,9 @@ def load_metadata(path):
                     isinstance(value, str) or (field in ('features', 'description') and isinstance(value, list) and all(isinstance(v, str) for v in value)))
                 if not ok:
                     _error(path, line, field, 'incompatible field type')
-            row[field] = value
+            # Categories are identifiers used by selectors and equality filters.
+            # Normalize their whitespace together so every displayed choice matches.
+            row[field] = (value.strip() or None) if field == 'product_type' and isinstance(value, str) else value
         if row['parent_asin'] in seen:
             _error(path, line, 'parent_asin', 'duplicate key; resolve variant conflicts before loading')
         seen.add(row['parent_asin'])
@@ -179,6 +190,15 @@ def load_metadata(path):
         records.append(row)
     return dict(records=records, available={k: fields[k] is not None for k in normalized},
                 source=mapping['source'], extraction_date=mapping['extraction_date'], path=str(path), mapping=fields)
+
+
+def metadata_category_label(metadata):
+    """Name broad upstream departments accurately without inventing product types."""
+    return 'Source category' if metadata and metadata['mapping']['product_type'] == 'main_category' else 'Product type'
+
+
+def metadata_missing_fields(record):
+    return [field for field in ('features', 'description', 'details') if not _content(record.get(field))]
 
 
 def join_reviews_metadata(reviews, metadata):
@@ -234,7 +254,8 @@ def assess_metadata(metadata):
         for concern in CONCERNS:
             excerpts = [{'field': f, 'text': _content(record[f])} for f in concern['fields']
                         if metadata['available'][f] and re.search(concern['terms'], _content(record[f]), re.I)]
-            status = ('Manual review needed' if not all(metadata['available'][f] for f in concern['fields']) else
+            status = ('Manual review needed' if not all(metadata['available'][f] for f in concern['fields']) or
+                      len(metadata_missing_fields(record)) == 3 else
                       'Available evidence' if excerpts else 'Potential information gap')
             assessments[concern['id']] = dict(status=status, attribute=concern['attribute'],
                                              searched=[f for f in concern['fields'] if metadata['available'][f]], excerpts=excerpts)
@@ -270,7 +291,7 @@ def rank_listings(reviews, tags, metadata=None, assessments=None):
             gaps = {c for c in relevant if assessed[c]['status'] == 'Potential information gap'}
             incomplete = any(assessed[c]['status'] == 'Manual review needed' for c in relevant)
             count = sum(any(t['id'] in gaps for t in tags[int(i)]) for i in group.original_row_number)
-            possible = all(metadata['available'][f] for f in ('features', 'description', 'details')) or any(assessed[c]['status'] != 'Manual review needed' for c in relevant)
+            possible = any(a['status'] != 'Manual review needed' for a in assessed.values())
             row.update(gap_count=count if possible else None, attributes=sorted(assessed[c]['attribute'] for c in gaps), incomplete=incomplete,
                        priority=('High' if count >= 3 else 'Medium' if count == 2 else 'Low' if count == 1 else
                                  'Not assessable' if incomplete or not possible else 'No gap signal under these rules'))

@@ -10,6 +10,7 @@ import json
 import os
 import tempfile
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 from app.dashboard_data import RAW_REVIEWS as REVIEWS, DEFAULT_METADATA as OUTPUT
@@ -36,7 +37,7 @@ def reviewed_parents(path: Path = REVIEWS) -> set[str]:
 
 def extract(review_path: Path = REVIEWS, output: Path = OUTPUT) -> tuple[int, int, set[str]]:
     parents = reviewed_parents(review_path)
-    output.parent.mkdir(exist_ok=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
     found: set[str] = set()
     rows_seen = 0
     request = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "appliance-listing-review/1.0"})
@@ -62,6 +63,9 @@ def extract(review_path: Path = REVIEWS, output: Path = OUTPUT) -> tuple[int, in
                     }
                     temporary.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
                     found.add(parent)
+            missing = parents - found
+            if missing:
+                raise ValueError(f"Metadata extraction incomplete: {len(missing):,} reviewed parents missing; existing files were preserved")
             os.replace(temporary_path, output)
         except BaseException:
             temporary_path.unlink(missing_ok=True)
@@ -69,7 +73,7 @@ def extract(review_path: Path = REVIEWS, output: Path = OUTPUT) -> tuple[int, in
 
     mapping = {
         "source": SOURCE_URL,
-        "extraction_date": None,
+        "extraction_date": datetime.now(timezone.utc).date().isoformat(),
         "fields": {
             "parent_asin": "parent_asin",
             "product_title": "title",

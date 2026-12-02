@@ -170,7 +170,7 @@ class AnalysisTests(unittest.TestCase):
     def test_empty_unavailable_unrelated_and_positive_attributes(self):
         m = self.metadata()
         a = assess_metadata(m)
-        self.assertEqual(a['p']['concerns']['dimensions']['status'], 'Potential information gap')
+        self.assertEqual(a['p']['concerns']['dimensions']['status'], 'Manual review needed')
         m['records'][0]['description'] = 'Attractive and useful product.'
         self.assertEqual(assess_metadata(m)['p']['concerns']['dimensions']['status'], 'Potential information gap')
         m['records'][0]['details'] = {'Width': '12 inches'}
@@ -181,7 +181,10 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(assess_metadata(m)['p']['concerns']['dimensions']['status'], 'Manual review needed')
 
     def test_priority_thresholds_dedup_and_incomplete(self):
-        m = self.metadata(); a = assess_metadata(m)
+        m = self.metadata()
+        # Priority thresholds require some listing evidence to assess.
+        m['records'][0]['description'] = 'Source listing text.'
+        a = assess_metadata(m)
         for count, expected in [(0, 'No gap signal under these rules'), (1, 'Low'), (2, 'Medium'), (3, 'High')]:
             r = pd.DataFrame([dict(self.first, parent_asin='p', original_row_number=i+1, title='', text='installation broken', rating=1 if i<count else 5) for i in range(4)])
             tags = tag_concerns(r)
