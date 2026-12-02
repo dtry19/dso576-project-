@@ -157,7 +157,9 @@ def render_comparison(scope, tags, metadata_lookup, *, active_filters, raw_path)
             with order_col:
                 order = st.selectbox("Review order", ["Lowest rating", "Most helpful", "Most recent"],
                                      key="comparison_review_order")
-            low_only = st.checkbox("Show only 1–2-star reviews", value=True, key="comparison_low_only")
+            if "comparison_low_only" not in st.session_state:
+                st.session_state["comparison_low_only"] = True
+            low_only = st.checkbox("Show only 1–2-star reviews", key="comparison_low_only")
             for panel, parent, color in zip(st.columns(len(selected)), selected, COLORS):
                 with panel:
                     st.markdown(f"**{html.escape(short_name(parent))}**")

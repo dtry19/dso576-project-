@@ -49,8 +49,6 @@ button[data-variant="segmented_control"][aria-checked="true"]{background:white!i
 .react-aria-ComboBox>[role="group"]:focus-within{border-color:#007185!important;box-shadow:0 0 0 3px #00718519}
 .react-aria-ComboBox input{font-size:14px!important}.react-aria-ComboBox button svg{height:17px;width:17px;color:#667085}
 [data-testid="stAlert"] [role="alert"]{background:#f1f5f8;color:#425466;border-radius:8px}
-@media(max-width:760px){[data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:14px!important}[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]{flex:1 1 calc(50% - 14px)!important;min-width:230px!important}.workspace-brand{margin-top:12px}.workspace-intro h1{font-size:1.7rem}.local-badge{display:none}[data-testid="stMetricLabel"] p{white-space:normal!important}.workspace-intro{margin-bottom:0}}
-@media(max-width:520px){[data-testid="stHorizontalBlock"]>[data-testid="stColumn"]{flex-basis:100%!important;min-width:0!important}[data-testid="stMainBlockContainer"]{padding-left:16px;padding-right:16px}button[data-variant="segmented_control"]{flex:1 1 45%;font-size:12px}.workspace-intro h1{font-size:1.55rem}}
 </style>
 <style>
 @media(max-width:1000px){[data-testid="stHorizontalBlock"]:has([data-testid="stPlotlyChart"]):has([data-testid="stDataFrame"]) {flex-wrap:wrap!important}[data-testid="stHorizontalBlock"]:has([data-testid="stPlotlyChart"]):has([data-testid="stDataFrame"])>[data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important}}
@@ -86,4 +84,30 @@ button[kind="primary"],button[kind="primaryFormSubmit"]{background:#ff9900!impor
 button[kind="primary"]:hover,button[kind="primaryFormSubmit"]:hover{background:#f08804!important;border-color:#cf7200!important;color:#131a22!important}
 button[kind="primary"] p,button[kind="primaryFormSubmit"] p{color:#131a22!important}
 a:hover{color:#c45500}.eyebrow{color:#526173}.step span{background:#fff0d6;color:#854d0e}
+</style>
+
+<style>
+/* Reflow only the related control groups; leave unrelated dashboard rows alone. */
+.st-key-workspace_heading [data-testid="stPopover"] button{white-space:nowrap}
+.st-key-filter_actions [data-testid="stButton"] button{white-space:nowrap}
+.st-key-filter_fields [data-testid="stColumn"],.st-key-overview_metrics [data-testid="stColumn"]{min-width:0!important}
+@media(min-width:901px){
+ .st-key-filter_fields [data-testid="stHorizontalBlock"],.st-key-overview_metrics [data-testid="stHorizontalBlock"]{flex-wrap:nowrap!important}
+ .st-key-filter_fields [data-testid="stColumn"],.st-key-overview_metrics [data-testid="stColumn"]{flex:1 1 0!important}
+}
+@media(max-width:900px){
+ .st-key-filter_fields [data-testid="stHorizontalBlock"],.st-key-overview_metrics [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:14px!important}
+ .st-key-filter_fields [data-testid="stColumn"],.st-key-overview_metrics [data-testid="stColumn"]{flex:1 1 calc(50% - 14px)!important;min-width:0!important}
+}
+@media(max-width:760px){
+ .st-key-workspace_heading [data-testid="stHorizontalBlock"],.st-key-filter_actions [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:10px!important}
+ .st-key-workspace_heading [data-testid="stColumn"],.st-key-filter_actions [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important}
+ .workspace-intro h1{font-size:1.7rem}.workspace-brand{margin-top:12px}.local-badge{display:none}
+}
+@media(max-width:520px){
+ .st-key-filter_fields [data-testid="stColumn"]{flex-basis:100%!important}
+ [data-testid="stMainBlockContainer"]{padding-left:16px;padding-right:16px}
+ .workspace-intro h1{font-size:1.55rem}
+}
+@media(max-width:380px){.st-key-overview_metrics [data-testid="stColumn"]{flex-basis:100%!important}}
 </style>

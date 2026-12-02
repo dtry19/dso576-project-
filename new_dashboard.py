@@ -71,8 +71,13 @@ st.set_page_config(
 st.html((ROOT / "app" / "workspace.css").read_text())
 
 # Keep selections across views even when their controls are not rendered.
+# Buttons and chart event state are read-only; only persist editable selections.
+_persistent_keys = {
+    "parent", "concern", "overview_concern", "review_sort",
+    "review_cards_scope", "review_cards_page", *COMPARISON_STATE_KEYS,
+}
 for _key in list(st.session_state):
-    if _key in ("parent", "concern", "overview_concern") or _key.startswith(("comparison_", "iq_form_", "review_")):
+    if _key in _persistent_keys or _key.startswith("iq_form_"):
         st.session_state[_key] = st.session_state[_key]
 
 
@@ -248,28 +253,32 @@ tags = build_concern_tags(reviews)
 cpsc_context = load_cpsc_context()
 
 st.markdown('<div class="workspace-brand"><span class="brand-symbol">a<span>r</span></span><div>Appliance Review<small>Customer evidence workspace</small></div><span class="local-badge">LOCAL REVIEW · LATEST FEATURES</span></div>', unsafe_allow_html=True)
-heading, settings = st.columns([5, 1], vertical_alignment="center")
-with heading:
-    view_titles = {"Overview": ("Find what needs a closer look.", "Explore customer concerns, choose a product, and follow the evidence."), "Product Review": ("From concern to evidence.", "Read customer feedback beside the product listing before deciding what to check."), "Investigation Queue": ("Keep the next step clear.", "Track saved products, record your next action, and keep your progress together."), "Compare Products": ("Compare with context.", "Put ratings and customer concerns side by side under the same filters."), "Safety Context": ("Check the official context.", "Explore category-level recall records separately from customer review evidence.")}
-    view_title, view_subtitle = view_titles.get(st.session_state.get(TAB_KEY), view_titles["Overview"])
-    st.markdown(f'<div class="workspace-intro"><p class="eyebrow">FROM FEEDBACK TO FOLLOW-UP</p><h1>{view_title}</h1><p>{view_subtitle}</p></div>', unsafe_allow_html=True)
-with settings:
-    with st.popover("Data & sources", icon=":material/info:", width="stretch"):
-        st.write("**About this workspace**")
-        st.write(f"{len(reviews):,} reviews · {reviews.parent_asin.nunique():,} product groups")
-        st.caption(f"Historical sample: {reviews.date.min():%b %Y}–{reviews.date.max():%b %Y}. This is a sample, not the full marketplace.")
-        st.markdown(f"[Amazon review dataset]({AMAZON_DATA_URL}) · [Official CPSC recalls]({CPSC_DATA_URL})")
-        st.caption("A product group combines related variants. Recall records provide category context and are not matched to these products.")
-        with st.expander("Use a different listing file"):
-            st.caption("Advanced: provide both the product listing records and the field mapping.")
-            records_upload = st.file_uploader("Listing records", type=["jsonl"], key="metadata_records")
-            mapping_upload = st.file_uploader("Field mapping", type=["json"], key="metadata_mapping")
+with st.container(key="workspace_heading"):
+    heading, settings = st.columns([5, 1.5], vertical_alignment="center")
+    with heading:
+        view_titles = {"Overview": ("Find what needs a closer look.", "Explore customer concerns, choose a product, and follow the evidence."), "Product Review": ("From concern to evidence.", "Read customer feedback beside the product listing before deciding what to check."), "Investigation Queue": ("Keep the next step clear.", "Track saved products, record your next action, and keep your progress together."), "Compare Products": ("Compare with context.", "Put ratings and customer concerns side by side under the same filters."), "Safety Context": ("Check the official context.", "Explore category-level recall records separately from customer review evidence.")}
+        view_title, view_subtitle = view_titles.get(st.session_state.get(TAB_KEY), view_titles["Overview"])
+        st.markdown(f'<div class="workspace-intro"><p class="eyebrow">FROM FEEDBACK TO FOLLOW-UP</p><h1>{view_title}</h1><p>{view_subtitle}</p></div>', unsafe_allow_html=True)
+    with settings:
+        data_sources = st.popover("Data & sources", icon=":material/info:", width="stretch")
+        with data_sources:
+            st.write("**About this workspace**")
+            st.write(f"{len(reviews):,} reviews · {reviews.parent_asin.nunique():,} product groups")
+            st.caption(f"Historical sample: {reviews.date.min():%b %Y}–{reviews.date.max():%b %Y}. This is a sample, not the full marketplace.")
+            st.markdown(f"[Amazon review dataset]({AMAZON_DATA_URL}) · [Official CPSC recalls]({CPSC_DATA_URL})")
+            st.caption("A product group combines related variants. Recall records provide category context and are not matched to these products.")
+            with st.expander("Use a different listing file"):
+                st.caption("Advanced: provide both the product listing records and the field mapping.")
+                records_upload = st.file_uploader("Listing records", type=["jsonl"], key="metadata_records")
+                mapping_upload = st.file_uploader("Field mapping", type=["json"], key="metadata_mapping")
 metadata = upload_metadata(records_upload, mapping_upload)
 assessments = assess_metadata(metadata)
 if metadata:
-    no_text = sum(len(metadata_missing_fields(row)) == 3 for row in metadata['records'])
-    if no_text:
-        st.warning(f"{no_text:,} listing records have no features, description, or details. Their listing gaps cannot be assessed.")
+    with data_sources:
+        st.caption("A matching listing record does not guarantee complete fields. Missing source text has not been inferred.")
+        no_text = sum(len(metadata_missing_fields(row)) == 3 for row in metadata['records'])
+        if no_text:
+            st.warning(f"{no_text:,} listing records have no features, description, or details. Their listing gaps cannot be assessed.")
 rating_options = ["All ratings", "1–2 stars", "1 star", "2 stars", "3 stars", "4 stars", "5 stars"]
 year_options = ["All years"] + [str(year) for year in sorted(reviews.date.dt.year.unique(), reverse=True)]
 verified_options = ["All purchases", "Verified only", "Not verified"]
@@ -279,24 +288,26 @@ apply_saved_context(st.session_state,
                      "product_type": ["All product types", *types]},
                     {item["id"]: item["label"] for item in CONCERNS})
 with st.container(key="global_filters", border=True):
-    filter_heading, reset = st.columns([5, 1], vertical_alignment="center")
-    with filter_heading:
-        st.markdown("**Your review sample**")
-        st.caption("These filters apply to products, evidence, comparisons, and saved-check counts.")
-    with reset:
-        if st.button("Reset view", icon=":material/restart_alt:", width="stretch"):
-            for key in ("rating", "year", "verified", "product_type", "concern", "overview_concern", "parent", *COMPARISON_STATE_KEYS, TAB_KEY, "workflow_restore", "workflow_notice", "product_search"):
-                st.session_state.pop(key, None)
-            for key in list(st.session_state):
-                if key.startswith("overview_ranking_"):
+    with st.container(key="filter_actions"):
+        filter_heading, reset = st.columns([5, 1], vertical_alignment="center")
+        with filter_heading:
+            st.markdown("**Your review sample**")
+            st.caption("These filters apply to products, evidence, comparisons, and saved-check counts.")
+        with reset:
+            if st.button("Reset view", icon=":material/restart_alt:", width="stretch"):
+                for key in ("rating", "year", "verified", "product_type", "concern", "overview_concern", "parent", *COMPARISON_STATE_KEYS, TAB_KEY, "workflow_restore", "workflow_notice", "product_search"):
                     st.session_state.pop(key, None)
-            reset_queue_view()
-            st.rerun()
-    f1, f2, f3, f4 = st.columns(4)
-    year_filter = f1.selectbox("Review year", year_options, key="year")
-    verified_filter = f2.selectbox("Purchase status", verified_options, key="verified", help="Verified means Amazon marked the purchase as verified; it does not verify the claim in a review.")
-    product_type_filter = f3.selectbox(metadata_category_label(metadata) if metadata else "Source category", ["All product types", *types], key="product_type", help="Categories come from the source listing data and may be broad.")
-    rating_filter = f4.selectbox("Review rating", rating_options, key="rating")
+                for key in list(st.session_state):
+                    if key.startswith("overview_ranking_"):
+                        st.session_state.pop(key, None)
+                reset_queue_view()
+                st.rerun()
+    with st.container(key="filter_fields"):
+        f1, f2, f3, f4 = st.columns(4)
+        year_filter = f1.selectbox("Review year", year_options, key="year")
+        verified_filter = f2.selectbox("Purchase status", verified_options, key="verified", help="Verified means Amazon marked the purchase as verified; it does not verify the claim in a review.")
+        product_type_filter = f3.selectbox(metadata_category_label(metadata) if metadata else "Source category", ["All product types", *types], key="product_type", help="Categories come from the source listing data and may be broad.")
+        rating_filter = f4.selectbox("Review rating", rating_options, key="rating")
 
 scope = filtered_reviews(reviews, rating_filter, year_filter, verified_filter, product_type_filter, metadata)
 linked_scope = join_reviews_metadata(scope, metadata)
@@ -345,13 +356,14 @@ if st.session_state.get("_rendered_view") != active_view:
 
 if active_view == "Overview":
     st.caption("Filtered sample · these totals apply before choosing a customer concern.")
-    card1, card2, card3, card4 = st.columns(4)
-    card1.metric("Reviews", f"{summary['reviews']:,}", help="Review rows under the active review filters.")
-    card2.metric("Low-rated reviews", f"{summary['low']:,}", fmt_percent(summary["low_share"]), delta_color="off", delta_arrow="off", help="1–2-star reviews divided by all filtered reviews.")
-    card3.metric("Products", f"{summary['parents']:,}", help="Distinct parent products represented in the filtered reviews.")
-    coverage = "Not supplied" if metadata is None else fmt_percent(summary["metadata_share"])
-    detail = None if metadata is None else f"{summary['matched']:,} of {summary['parents']:,} products"
-    card4.metric("Listing coverage", coverage, detail, delta_color="off", delta_arrow="off", help="Share of reviewed products with a matching listing record.")
+    with st.container(key="overview_metrics"):
+        card1, card2, card3, card4 = st.columns(4)
+        card1.metric("Reviews", f"{summary['reviews']:,}", help="Review rows under the active review filters.")
+        card2.metric("Low-rated reviews", f"{summary['low']:,}", fmt_percent(summary["low_share"]), delta_color="off", delta_arrow="off", help="1–2-star reviews divided by all filtered reviews.")
+        card3.metric("Products", f"{summary['parents']:,}", help="Distinct parent products represented in the filtered reviews.")
+        coverage = "Not supplied" if metadata is None else fmt_percent(summary["metadata_share"])
+        detail = None if metadata is None else f"{summary['matched']:,} of {summary['parents']:,} products"
+        card4.metric("Listing coverage", coverage, detail, delta_color="off", delta_arrow="off", help="Share of reviewed products with a matching listing record.")
 
     if scope.empty:
         st.warning("No reviews match these filters. Controls remain available so you can broaden the scope.")
@@ -604,7 +616,10 @@ if active_view == "Product Review":
         evidence = get_listing_evidence(selected_parent, linked_scope, tags, metadata, selected_concern)
         listing = evidence["listing"]
         if listing and (missing_fields := metadata_missing_fields(listing)):
-            st.info("Source content unavailable for this product: " + ", ".join(missing_fields) + ". The assessment only uses the supplied text.")
+            if len(missing_fields) == 3:
+                st.warning("This product has no features, description, or details in the source. Its listing gaps cannot be assessed; retrieve the listing text before drawing a conclusion.")
+            else:
+                st.info("Source content unavailable for this product: " + ", ".join(missing_fields) + ". The assessment only uses the supplied text.")
         title = display_title(listing.get("product_title")) if listing else None
         brand = product_brand(listing)
         product_type = listing.get("product_type") if listing else None

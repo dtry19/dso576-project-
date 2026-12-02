@@ -35,6 +35,25 @@ class DashboardNavigationTests(unittest.TestCase):
         self.assertFalse(app.exception, [e.message for e in app.exception])
         self.assertFalse(app.error)
 
+    def test_comparison_reruns_keep_editable_choices_without_writing_button_state(self):
+        app = self.app()
+        choose_product(app)
+        app.button(key='workflow_review_product').click().run()
+        app.button(key='workflow_compare_product').click().run()
+        self.healthy(app)
+        parent = app.selectbox(key='comparison_primary').value
+        app.selectbox(key='comparison_review_order').set_value('Most recent').run()
+        self.healthy(app)
+        self.assertEqual(app.selectbox(key='comparison_primary').value, parent)
+        reader = next(b for b in app.button if b.key and b.key.startswith('comparison_read_'))
+        reader.click().run()
+        self.healthy(app)
+        app.button(key='close_review_reader').click().run()
+        self.healthy(app)
+        app.button(key='workflow_comparison_back').click().run()
+        self.healthy(app)
+        self.assertEqual(app.session_state[TAB_KEY], 'Product Review')
+
     def test_overview_review_comparison_and_return_keep_scope(self):
         app = self.app()
         # Nested comparison tabs follow the five main tabs in the element tree.
