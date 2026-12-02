@@ -258,15 +258,16 @@ with st.container(key="workspace_heading"):
     with heading:
         view_titles = {"Overview": ("Find what needs a closer look.", "Explore customer concerns, choose a product, and follow the evidence."), "Product Review": ("From concern to evidence.", "Read customer feedback beside the product listing before deciding what to check."), "Investigation Queue": ("Keep the next step clear.", "Track saved products, record your next action, and keep your progress together."), "Compare Products": ("Compare with context.", "Put ratings and customer concerns side by side under the same filters."), "Safety Context": ("Check the official context.", "Explore category-level recall records separately from customer review evidence.")}
         view_title, view_subtitle = view_titles.get(st.session_state.get(TAB_KEY), view_titles["Overview"])
-        st.markdown(f'<div class="workspace-intro"><p class="eyebrow">FROM FEEDBACK TO FOLLOW-UP</p><h1>{view_title}</h1><p>{view_subtitle}</p></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="workspace-intro"><h1>{view_title}</h1><p>{view_subtitle}</p></div>', unsafe_allow_html=True)
     with settings:
-        data_sources = st.popover("Data & sources", icon=":material/info:", width="stretch")
+        data_sources = st.popover("Data & sources", icon=":material/info:", width="content")
         with data_sources:
             st.write("**About this workspace**")
             st.write(f"{len(reviews):,} reviews · {reviews.parent_asin.nunique():,} product groups")
             st.caption(f"Historical sample: {reviews.date.min():%b %Y}–{reviews.date.max():%b %Y}. This is a sample, not the full marketplace.")
             st.markdown(f"[Amazon review dataset]({AMAZON_DATA_URL}) · [Official CPSC recalls]({CPSC_DATA_URL})")
             st.caption("A product group combines related variants. Recall records provide category context and are not matched to these products.")
+            st.caption("Review sample filters apply to products, evidence, comparisons, and saved-check counts. Overview totals apply before choosing a customer concern.")
             with st.expander("Use a different listing file"):
                 st.caption("Advanced: provide both the product listing records and the field mapping.")
                 records_upload = st.file_uploader("Listing records", type=["jsonl"], key="metadata_records")
@@ -288,13 +289,14 @@ apply_saved_context(st.session_state,
                      "product_type": ["All product types", *types]},
                     {item["id"]: item["label"] for item in CONCERNS})
 with st.container(key="global_filters", border=True):
-    with st.container(key="filter_actions"):
-        filter_heading, reset = st.columns([5, 1], vertical_alignment="center")
-        with filter_heading:
-            st.markdown("**Your review sample**")
-            st.caption("These filters apply to products, evidence, comparisons, and saved-check counts.")
-        with reset:
-            if st.button("Reset view", icon=":material/restart_alt:", width="stretch"):
+    with st.container(key="filter_fields"):
+        f1, f2, f3, f4, reset = st.columns([1, 1, 1, 1, .65], vertical_alignment="bottom")
+        year_filter = f1.selectbox("Review year", year_options, key="year")
+        verified_filter = f2.selectbox("Purchase status", verified_options, key="verified", help="Verified means Amazon marked the purchase as verified; it does not verify the claim in a review.")
+        product_type_filter = f3.selectbox(metadata_category_label(metadata) if metadata else "Source category", ["All product types", *types], key="product_type", help="Categories come from the source listing data and may be broad.")
+        rating_filter = f4.selectbox("Review rating", rating_options, key="rating")
+        with reset, st.container(key="filter_actions"):
+            if st.button("Reset view", icon=":material/restart_alt:", width="content"):
                 for key in ("rating", "year", "verified", "product_type", "concern", "overview_concern", "parent", *COMPARISON_STATE_KEYS, TAB_KEY, "workflow_restore", "workflow_notice", "product_search"):
                     st.session_state.pop(key, None)
                 for key in list(st.session_state):
@@ -302,12 +304,6 @@ with st.container(key="global_filters", border=True):
                         st.session_state.pop(key, None)
                 reset_queue_view()
                 st.rerun()
-    with st.container(key="filter_fields"):
-        f1, f2, f3, f4 = st.columns(4)
-        year_filter = f1.selectbox("Review year", year_options, key="year")
-        verified_filter = f2.selectbox("Purchase status", verified_options, key="verified", help="Verified means Amazon marked the purchase as verified; it does not verify the claim in a review.")
-        product_type_filter = f3.selectbox(metadata_category_label(metadata) if metadata else "Source category", ["All product types", *types], key="product_type", help="Categories come from the source listing data and may be broad.")
-        rating_filter = f4.selectbox("Review rating", rating_options, key="rating")
 
 scope = filtered_reviews(reviews, rating_filter, year_filter, verified_filter, product_type_filter, metadata)
 linked_scope = join_reviews_metadata(scope, metadata)
@@ -334,7 +330,7 @@ NAV_LABELS = {"Overview": "1  Find products", "Product Review": "2  Check eviden
 active_view = st.segmented_control("Workspace", TAB_ORDER, format_func=lambda value: NAV_LABELS[value], default=None if TAB_KEY in st.session_state else "Overview", key=TAB_KEY, label_visibility="collapsed", width="stretch") or "Overview"
 if st.session_state.get("_rendered_view") != active_view:
     # Static local code only: route changes start at the page heading.
-    st.html(f'<span hidden>{active_view}</span>' + """<script>(() => {
+    st.html(f'<span hidden data-dashboard-route-marker>{active_view}</span>' + """<script>(() => {
       const app = document.querySelector('[data-testid="stApp"]');
       const restoreStart = () => requestAnimationFrame(() => requestAnimationFrame(() => {
         const main = document.querySelector('[data-testid="stMain"]');
@@ -355,35 +351,36 @@ if st.session_state.get("_rendered_view") != active_view:
     st.session_state["_rendered_view"] = active_view
 
 if active_view == "Overview":
-    st.caption("Filtered sample · these totals apply before choosing a customer concern.")
-    with st.container(key="overview_metrics"):
-        card1, card2, card3, card4 = st.columns(4)
-        card1.metric("Reviews", f"{summary['reviews']:,}", help="Review rows under the active review filters.")
-        card2.metric("Low-rated reviews", f"{summary['low']:,}", fmt_percent(summary["low_share"]), delta_color="off", delta_arrow="off", help="1–2-star reviews divided by all filtered reviews.")
-        card3.metric("Products", f"{summary['parents']:,}", help="Distinct parent products represented in the filtered reviews.")
-        coverage = "Not supplied" if metadata is None else fmt_percent(summary["metadata_share"])
-        detail = None if metadata is None else f"{summary['matched']:,} of {summary['parents']:,} products"
-        card4.metric("Listing coverage", coverage, detail, delta_color="off", delta_arrow="off", help="Share of reviewed products with a matching listing record.")
+    with st.container(key="overview_summary"):
+        with st.container(key="overview_metrics"):
+            card1, card2, card3, card4 = st.columns(4)
+            card1.metric("Reviews", f"{summary['reviews']:,}", help="Review rows under the active review filters.")
+            card2.metric("Low-rated reviews", f"{summary['low']:,}", fmt_percent(summary["low_share"]), delta_color="off", delta_arrow="off", help="1–2-star reviews divided by all filtered reviews.")
+            card3.metric("Products", f"{summary['parents']:,}", help="Distinct parent products represented in the filtered reviews.")
+            coverage = "Not supplied" if metadata is None else fmt_percent(summary["metadata_share"])
+            detail = None if metadata is None else f"{summary['matched']:,} of {summary['parents']:,} products"
+            card4.metric("Listing coverage", coverage, detail, delta_color="off", delta_arrow="off", help="Share of reviewed products with a matching listing record.")
 
     if scope.empty:
         st.warning("No reviews match these filters. Controls remain available so you can broaden the scope.")
     singleton_count = int(scope.groupby("parent_asin").size().eq(1).sum()) if not scope.empty else 0
     st.info(
         f"**Read sample sizes before acting:** {singleton_count:,} of {summary['parents']:,} products "
-        "have only one review under the active filters. Priority is a screening signal, not proof of listing quality."
+        "have one review in this sample. Priority is a screening signal, not proof of listing quality."
     )
 
-    st.markdown("### Where should you look first?")
-    st.caption("Choose a customer concern to narrow the product list, or explore all products. Counts are based on 1–2-star reviews.")
-    left, right = st.columns([1, 2.5], gap="large")
-    with left:
+    with st.container(key="overview_heading"):
+        st.markdown("### Where should you look first?")
+        st.caption("Choose a concern to narrow the products. Concern counts use 1–2-star reviews and may overlap.")
+    left, right = st.columns([1, 2.5], gap="medium")
+    with left, st.container(key="overview_concerns"):
         st.markdown("#### Customer concerns")
         def pick_overview_concern():
             st.session_state["concern"] = st.session_state["overview_concern"]
         st.session_state["overview_concern"] = selected_concern_label
         st.selectbox("Focus on a concern", concern_options, key="overview_concern", on_change=pick_overview_concern)
 
-        st.markdown('<p class="section-note">Choose from the list or click a bar. A review can mention more than one concern.</p>', unsafe_allow_html=True)
+        st.markdown('<p class="section-note">Choose a concern above or click a bar.</p>', unsafe_allow_html=True)
         counts = [summary["concerns"][item["id"]] for item in CONCERNS]
         concern_fig = go.Figure(go.Bar(
             x=counts,
@@ -507,7 +504,7 @@ if active_view == "Overview":
         )
 
 
-    with right:
+    with right, st.container(key="overview_products"):
         st.markdown("#### Products to check")
         query = st.text_input("Search products", placeholder="Search product names…", key="product_search", icon=":material/search:", help="Search by product name. You can also paste a Parent ASIN: the Amazon product-group ID shown in product details.")
         matching_parents = set(scope.parent_asin)
@@ -516,7 +513,6 @@ if active_view == "Overview":
         display_ranking = [r for r in ranking if r["parent_asin"] in matching_parents and (not query.strip() or query.casefold().strip() in (str(metadata_lookup.get(r["parent_asin"], {}).get("product_title", "")) + " " + r["parent_asin"]).casefold())]
         overview_parents = [r["parent_asin"] for r in display_ranking]
         st.caption(f"{len(display_ranking):,} products · {selected_concern_label} · select a row to choose a product")
-        st.markdown('<p class="section-note">Scroll or drag a long product name to read it. Select a product using the box on the left, then check its evidence.</p>', unsafe_allow_html=True)
         ranking_rows = []
         for row in display_ranking:
             listing = metadata_lookup.get(row["parent_asin"], {})
@@ -534,7 +530,7 @@ if active_view == "Overview":
         parent_to_review = render_product_table(ranking_rows, key=f"overview_ranking_{table_key}", concern_selected=bool(selected_concern))
         if overview_parents:
             st.button("Check selected product", key="workflow_review_product", type="primary", width="stretch",
-                      on_click=review_product, args=(parent_to_review, selected_concern_label), icon=":material/arrow_forward:", disabled=parent_to_review is None, help="Choose a product using the box on the left." if parent_to_review is None else None)
+                      on_click=review_product, args=(parent_to_review, selected_concern_label), icon=":material/arrow_forward:", disabled=parent_to_review is None, help="Choose a product using the box on the left. Scroll or drag a long product name to read it.")
         else:
             st.info("No products match this search and concern. Clear the search, choose All concerns, or broaden the filters.")
         st.caption("Priority considers all concerns for each product. Concern reviews count only the selected topic. These signals need manual checking; they do not confirm defects or missing facts.")
