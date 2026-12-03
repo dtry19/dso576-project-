@@ -1,5 +1,5 @@
 """Kristine's filtering reference; not imported or run by the dashboard."""
-
+# Filter summary and statistics contributed by Kristine Shi
 
 def filtered_reviews(reviews, rating, year, verified, product_type, metadata):
     scope = reviews.copy()
