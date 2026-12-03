@@ -33,3 +33,24 @@ def filtered_reviews(reviews, rating, year, verified, product_type, metadata):
         scope = scope.loc[labels.eq(product_type)]
 
     return scope.copy()
+
+def summarize_filters(reviews, scope, rating, year,
+                      verified, product_type):
+    total = len(reviews)
+    matched = len(scope)
+
+    return {
+        "total_reviews": total,
+        "matching_reviews": matched,
+        "excluded_reviews": total - matched,
+        "matching_products": scope.parent_asin.nunique(),
+        "retention_rate": round(
+            matched / total * 100, 2
+        ) if total > 0 else 0,
+        "active_filters": {
+            "Rating": rating,
+            "Review Year": year,
+            "Verified Purchase": verified,
+            "Product Type": product_type
+        }
+    }
