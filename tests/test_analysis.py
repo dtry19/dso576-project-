@@ -88,6 +88,49 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(s['low'], 3)
         self.assertEqual(s['concerns']['installation'], 1)
 
+    def test_missing_parts_requires_physical_component_evidence(self):
+        cases = [
+            ('Missing instructions.', {'instructions'}),
+            ('Missing manual.', {'instructions'}),
+            ('Missing directions.', {'instructions'}),
+            ('Missing information.', set()),
+            ('Missing hose.', {'parts'}),
+            ('Missing the adapter.', {'parts'}),
+            ('Missing all the screws.', {'parts'}),
+            ('Parts not included.', {'parts'}),
+            ('The hose was missing.', {'parts'}),
+            ('Arrived without a hose.', {'parts'}),
+            ('Missing instructions and missing hose.', {'parts', 'instructions'}),
+            ('No missing parts.', set()),
+            ('The hose was not missing.', set()),
+            ('No parts were missing.', set()),
+            ('No missing hose. Missing screws.', {'parts'}),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                frame = pd.DataFrame([dict(self.first, original_row_number=1,
+                                           title='', rating=1, text=text)])
+                self.assertEqual({tag['id'] for tag in tag_concerns(frame)[1]}, expected)
+        frame = pd.DataFrame([dict(self.first, original_row_number=1,
+                                   title='', rating=5, text='Missing hose.')])
+        self.assertEqual(tag_concerns(frame)[1], [])
+
+    def test_quit_working_is_a_distinct_low_rated_durability_signal(self):
+        for text in ('It quit working after 9 months for no reason.',
+                     'It stopped working after 9 months.',
+                     'It quit working. Then it quit working again.'):
+            with self.subTest(text=text):
+                frame = pd.DataFrame([dict(self.first, original_row_number=1,
+                                           title='', rating=2, text=text)])
+                tags = tag_concerns(frame)
+                self.assertEqual([tag['id'] for tag in tags[1]], ['durability'])
+                self.assertEqual(summarize_scope(frame, tags)['concerns']['durability'], 1)
+        for rating, text in ((5, 'It quit working.'), (1, 'It never quit working.')):
+            with self.subTest(rating=rating, text=text):
+                frame = pd.DataFrame([dict(self.first, original_row_number=1,
+                                           title='', rating=rating, text=text)])
+                self.assertEqual(tag_concerns(frame)[1], [])
+
     def test_invalid_reviews_actionable(self):
         cases = [('rating', 0), ('rating', True), ('rating', 1.5), ('timestamp', 'bad'), ('helpful_vote', -1), ('images', ''),
                  ('verified_purchase', 'true'), ('parent_asin', ''), ('text', None)]

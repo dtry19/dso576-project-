@@ -1,6 +1,6 @@
 """Reproduce the feature and number checks in jenny-audit.md.
 
-From the project root: ../09-audit/.venv/bin/python verification/check_jenny_audit.py
+From the project root: uv run python verification/check_jenny_audit.py
 """
 import json
 import sys
@@ -26,8 +26,8 @@ def main():
     for row_id, wanted in expected.items():
         actual = {t['id'] for t in tags[row_id]}
         print(f'FEATURE row {row_id}: expected={sorted(wanted)}, actual={sorted(actual)}, matches={actual == wanted}')
-    assert {t['id'] for t in tags[1]} == {'instructions', 'parts'}, 'Recheck documented finding if behavior changes'
-    for row_id in (2, 3, 4):
+    # Preserve the original audit fixtures as regression checks for the repair.
+    for row_id in expected:
         assert {t['id'] for t in tags[row_id]} == expected[row_id]
 
     small = pd.DataFrame(dict(parent_asin=['A', 'A', 'B', 'C', 'C'], rating=[1, 2, 3, 4, 5], original_row_number=range(1, 6)))

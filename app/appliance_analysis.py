@@ -13,14 +13,18 @@ import pandas as pd
 
 FIELDS = {'rating', 'title', 'text', 'images', 'asin', 'parent_asin', 'user_id',
           'timestamp', 'helpful_vote', 'verified_purchase'}
+# Require physical-component evidence; missing documentation has its own concern.
+_PHYSICAL_PART = r'(?:parts?|components?|accessor(?:y|ies)|pieces?|hardware|screws?|hoses?|adapters?|bolts?|nuts?|washers?|brackets?|connectors?|cords?|cables?|plugs?|filters?|baskets?|trays?|lids?|handles?|tubes?|fittings?|gaskets?|seals?)'
+_PART_QUALIFIER = r'(?:(?:a|an|the|some|any|all|both|one|two)\s+){0,2}'
+_MISSING_PARTS = rf'\b(?:missing\s+{_PART_QUALIFIER}{_PHYSICAL_PART}|{_PHYSICAL_PART}\s+(?:(?:is|are|was|were)\s+)?(?:missing|not included)|without\s+{_PART_QUALIFIER}{_PHYSICAL_PART})\b'
 CONCERNS = [
     dict(id='installation', label='Installation', pattern=r'\b(?:install\w*|hook[ -]?up|connect(?:ion|ing)?)\b', attribute='Installation guidance', terms=r'install|hook.?up|connect', fields=['features', 'description', 'details']),
     dict(id='dimensions', label='Size / dimensions', pattern=r'\b(?:size|dimensions?|fit|fits|fitting|small|large|inches|width|height|depth)\b', attribute='Dimensions / fit', terms=r'dimension|width|height|depth|\binch|\bcm\b|\bmm\b|\bsize\b', fields=['features', 'description', 'details']),
     dict(id='compatibility', label='Compatibility', pattern=r'\b(?:compatible|compatibility|incompatible|model|replacement)\b', attribute='Compatibility / model', terms=r'compatib|\bmodel|replacement|works? with', fields=['features', 'description', 'details']),
     dict(id='noise', label='Noise', pattern=r'\b(?:noise|noisy|loud|rattl\w*|decibels?)\b', attribute='Noise level', terms=r'noise|quiet|decibel|\bdb\b|sound', fields=['features', 'description', 'details']),
-    dict(id='parts', label='Missing parts', pattern=r'\b(?:missing|parts? not included|without (?:a |the )?(?:screw|hose|adapter))\b', attribute='Included parts', terms=r'included|in the box|package contents|comes with', fields=['features', 'description', 'details']),
+    dict(id='parts', label='Missing parts', pattern=_MISSING_PARTS, attribute='Included parts', terms=r'included|in the box|package contents|comes with', fields=['features', 'description', 'details']),
     dict(id='instructions', label='Instructions', pattern=r'\b(?:instructions?|manual|directions)\b', attribute='Instructions / manual', terms=r'instruction|manual|directions|user guide', fields=['features', 'description', 'details']),
-    dict(id='durability', label='Durability', pattern=r'\b(?:broke|broken|break|failed|stopped working|durability|lasted)\b', attribute='Care / warranty', terms=r'warranty|care|maintenance|durab|service life', fields=['features', 'description', 'details']),
+    dict(id='durability', label='Durability', pattern=r'\b(?:broke|broken|break|failed|(?:stopped|quit)\s+working|durability|lasted)\b', attribute='Care / warranty', terms=r'warranty|care|maintenance|durab|service life', fields=['features', 'description', 'details']),
 ]
 
 
