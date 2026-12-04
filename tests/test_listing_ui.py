@@ -1,4 +1,4 @@
-from ui_helpers import choose_product
+from tests.ui_helpers import choose_product
 """Exercise listing evidence with Streamlit magic enabled, as in the real app."""
 import unittest
 from pathlib import Path

@@ -1,0 +1,18 @@
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:181: IOError: sysctlbyname failed for 'hw.l1dcachesize'. Detail: [errno 1] Operation not permitted
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:181: IOError: sysctlbyname failed for 'hw.l2cachesize'. Detail: [errno 1] Operation not permitted
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:181: IOError: sysctlbyname failed for 'hw.l3cachesize'. Detail: [errno 1] Operation not permitted
+test_cleaned_reviews_reconcile_and_qa_is_subset (tests.test_expanded_data.ExpandedDataTests.test_cleaned_reviews_reconcile_and_qa_is_subset) ... ok
+test_genuine_extension_preserves_original (tests.test_expanded_data.ExpandedDataTests.test_genuine_extension_preserves_original) ... ok
+test_matching_listings_preserve_review_rows (tests.test_expanded_data.ExpandedDataTests.test_matching_listings_preserve_review_rows) ... ok
+test_nested_details_keep_labels_units_and_zero (tests.test_listing_display.ListingDisplayTests.test_nested_details_keep_labels_units_and_zero) ... ok
+test_source_features_remain_separate_and_complete (tests.test_listing_display.ListingDisplayTests.test_source_features_remain_separate_and_complete) ... ok
+test_source_html_is_escaped_and_entities_stay_intact (tests.test_listing_display.ListingDisplayTests.test_source_html_is_escaped_and_entities_stay_intact) ... ok
+test_both_entry_points_show_listing_content_without_python_help (tests.test_listing_ui.ListingUITests.test_both_entry_points_show_listing_content_without_python_help) ... 2026-12-03 20:21:37.885 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 20:22:00.975 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 20:22:15.546 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 77.076s
+
+OK
