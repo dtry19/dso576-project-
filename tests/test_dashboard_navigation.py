@@ -1,4 +1,4 @@
-from ui_helpers import choose_product
+from tests.ui_helpers import choose_product
 """Exercise real dashboard handoffs, including filter restoration and saved work."""
 from pathlib import Path
 import unittest

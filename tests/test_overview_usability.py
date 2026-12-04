@@ -1,4 +1,4 @@
-from ui_helpers import choose_product
+from tests.ui_helpers import choose_product
 """A concern narrows products; search has a useful, recoverable empty state."""
 from pathlib import Path
 import unittest

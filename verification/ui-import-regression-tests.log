@@ -1,0 +1,55 @@
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:181: IOError: sysctlbyname failed for 'hw.l1dcachesize'. Detail: [errno 1] Operation not permitted
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:181: IOError: sysctlbyname failed for 'hw.l2cachesize'. Detail: [errno 1] Operation not permitted
+/Users/runner/work/crossbow/crossbow/arrow/cpp/src/arrow/util/cpu_info.cc:181: IOError: sysctlbyname failed for 'hw.l3cachesize'. Detail: [errno 1] Operation not permitted
+test_comparison_reruns_keep_editable_choices_without_writing_button_state (tests.test_dashboard_navigation.DashboardNavigationTests.test_comparison_reruns_keep_editable_choices_without_writing_button_state) ... 2026-12-03 20:22:25.810 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 20:22:40.652 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_overview_review_comparison_and_return_keep_scope (tests.test_dashboard_navigation.DashboardNavigationTests.test_overview_review_comparison_and_return_keep_scope) ... 2026-12-03 20:23:02.284 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 20:23:07.699 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_queue_resume_restores_saved_scope_and_preserves_notes_and_status (tests.test_dashboard_navigation.DashboardNavigationTests.test_queue_resume_restores_saved_scope_and_preserves_notes_and_status) ... 2026-12-03 20:23:16.123 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 20:23:18.937 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 20:23:35.705 The widget with key "iq_form_status_B0C57WMPJQ" was created with a default value but also had its value set via the Session State API.
+Stack (most recent call last):
+  File "/opt/anaconda3/lib/python3.12/threading.py", line 1032, in _bootstrap
+    self._bootstrap_inner()
+  File "/opt/anaconda3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/opt/anaconda3/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/testing/v1/local_script_runner.py", line 157, in _run_script_thread
+    super()._run_script_thread()
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 443, in _run_script_thread
+    self._run_script(request.rerun_data)
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 961, in _run_script
+    ) = exec_func_with_error_handling(code_to_exec, ctx)
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+  File "/Users/johnnyt/dso576/dso576-project-/new_dashboard.py", line 750, in <module>
+    render_investigation_queue(
+  File "/Users/johnnyt/dso576/dso576-project-/app/investigation_queue.py", line 227, in render_investigation_queue
+    status = st.radio('Review status', STATUSES, index=STATUSES.index(record['status']),
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/elements/widgets/radio.py", line 455, in radio
+    return self._radio(
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/elements/widgets/radio.py", line 502, in _radio
+    check_widget_policies(
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/elements/lib/policies.py", line 146, in check_widget_policies
+    check_session_state_rules(
+  File "/Users/johnnyt/dso576/dso576-project-/.venv/lib/python3.12/site-packages/streamlit/elements/lib/policies.py", line 90, in check_session_state_rules
+    _LOGGER.warning(
+ok
+test_unavailable_imported_filters_fall_back_without_losing_product_or_concern (tests.test_dashboard_navigation.SavedContextTests.test_unavailable_imported_filters_fall_back_without_losing_product_or_concern) ... ok
+test_topic_counts_and_search_recovery (tests.test_overview_usability.OverviewUsabilityTests.test_topic_counts_and_search_recovery) ... 2026-12-03 20:23:46.515 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 20:23:56.580 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 20:23:58.957 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 20:24:04.022 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 102.683s
+
+OK

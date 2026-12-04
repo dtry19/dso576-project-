@@ -1,0 +1,33 @@
+{
+  "raw_rows": 10000,
+  "cleaned_rows": 10000,
+  "original_rows": 1000,
+  "qa_rows": 50,
+  "raw_exact_duplicates": 0,
+  "cleaned_exact_duplicates": 0,
+  "original_prefix_preserved": true,
+  "cleaned_source_references_unique_complete": true,
+  "reviewed_parent_asins": 5224,
+  "metadata_rows": 5224,
+  "duplicate_metadata_keys": 0,
+  "matched_parent_asins": 5224,
+  "unmatched_parent_asins": 0,
+  "left_join_review_rows": 10000,
+  "low_rated_rows": 1054,
+  "verified_purchase_rows": 8959,
+  "metadata_without_any_listing_text": 11,
+  "source_marker_occurrences": {
+    "dataset/Appliances_10000.jsonl": 0,
+    "output/Appliances_cleaned_10000.jsonl": 0,
+    "output/Appliances_metadata_10000.jsonl": 0
+  },
+  "checksums_match": {
+    "base_sha256": true,
+    "raw_sha256": true,
+    "cleaned_sha256": true
+  },
+  "unique_provenance_locations": 10000,
+  "documented_selection": "Original sample, followed by first unseen complete records in official source order; not random",
+  "documented_source": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/raw/review_categories/Appliances.jsonl",
+  "upstream_redownloaded_in_this_run": false
+}
